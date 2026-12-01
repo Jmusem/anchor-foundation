@@ -3,7 +3,11 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <script>document.documentElement.classList.add('js')</script>
+    <script>
+      document.documentElement.classList.add('js')
+      // iPhones and iPads (which may identify as a Mac) cannot install the Android app
+      if (/iphone|ipad|ipod/i.test(navigator.userAgent) || (/macintosh/i.test(navigator.userAgent) && navigator.maxTouchPoints > 1)) document.documentElement.classList.add('ios')
+    </script>
 
     <title>Anchor Foundation | Mindset, Equipping &amp; Empowerment in Kenya</title>
     <meta name="description" content="Anchor Foundation is a Kenyan community organisation empowering youth and families through charity events, talent nurturing, mentorship, health camps, faith and media. Join us or donate via M-Pesa." />

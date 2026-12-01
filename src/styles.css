@@ -251,3 +251,6 @@ body:has(.appbar) .footer__legal { padding-bottom: calc(5.5rem + env(safe-area-i
 .sheet { position: fixed; inset: 0; z-index: 150; background: rgba(0, 0, 0, .6); display: grid; place-items: end center; padding: 1rem; }
 .sheet__card { position: relative; width: min(460px, 100%); padding: 1.5rem; background: var(--navy-800); }
 .sheet__x { position: absolute; top: .6rem; right: .6rem; }
+
+/* The app file is for Android: nothing offers it on iPhone or iPad */
+.ios .apk-only { display: none; }

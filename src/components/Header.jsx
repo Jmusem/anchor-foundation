@@ -36,7 +36,7 @@ export default function Header({ onIosHint }) {
           {showIosHint ? (
             <button className="btn btn--blue btn--sm" onClick={onIosHint} aria-label="Install the Anchor Foundation app"><Download size={15} aria-hidden /> App</button>
           ) : (
-            <a className="btn btn--blue btn--sm" href={APP.url} download="Anchor-Foundation.apk" aria-label="Download the Anchor Foundation app"><Download size={15} aria-hidden /> <span>Get app</span></a>
+            <a className="btn btn--blue btn--sm apk-only" href={APP.url} download="Anchor-Foundation.apk" aria-label="Download the Anchor Foundation app"><Download size={15} aria-hidden /> <span>Get app</span></a>
           )}
           <a href="#give" className="btn btn--red btn--sm"><Heart size={15} aria-hidden /> Give</a>
           <button className="icon-btn menu-btn" aria-expanded={open} aria-controls="menu" aria-label={open ? 'Close menu' : 'Open menu'} onClick={() => setOpen(!open)}>
