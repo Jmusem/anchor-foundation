@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
-import { DEPARTMENTS, MEET_URL, PROGRAMS } from '../data'
+import { APP, DEPARTMENTS, MEET_URL, PROGRAMS } from '../data'
 import { photo } from '../assets'
 import { countdown, nextGathering } from '../schedule'
 import useNow from '../useNow'
-import { ArrowRight, Video } from './Icons'
+import { ArrowRight, Download, Video } from './Icons'
 
 const WORDS = ['Mindset', 'Equipping', 'Empowerment']
 const main = photo('programs/sports/anch_sport11')
@@ -35,8 +35,8 @@ export default function Hero() {
               media. Come and be part of the Anchor family.
             </p>
             <div className="hero__cta">
-              <a href="#programs" className="btn btn--blue btn--lg">Explore our work <ArrowRight size={18} aria-hidden /></a>
-              <a href="#give" className="btn btn--ghost btn--lg">Support us</a>
+              <a href={APP.url} download="Anchor-Foundation.apk" className="btn btn--blue btn--lg"><Download size={18} aria-hidden /> Download our app</a>
+              <a href="#programs" className="btn btn--ghost btn--lg">Explore our work <ArrowRight size={18} aria-hidden /></a>
             </div>
           </div>
           <div className="hero__art">

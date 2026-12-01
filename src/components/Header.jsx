@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react'
-import { NAV, SITE } from '../data'
+import { APP, NAV, SITE } from '../data'
 import { logo } from '../assets'
 import { useInstall, useScrollSpy } from '../hooks'
 import { Download, Heart, Menu, X } from './Icons'
 
 export default function Header({ onIosHint }) {
   const active = useScrollSpy()
-  const { canInstall, showIosHint, install } = useInstall()
+  const { showIosHint } = useInstall()
   const [open, setOpen] = useState(false)
   const [solid, setSolid] = useState(false)
 
@@ -33,8 +33,10 @@ export default function Header({ onIosHint }) {
         </nav>
 
         <div className="header__tools">
-          {(canInstall || showIosHint) && (
-            <button className="icon-btn" onClick={canInstall ? install : onIosHint} aria-label="Install the Anchor Foundation app"><Download size={18} aria-hidden /></button>
+          {showIosHint ? (
+            <button className="btn btn--blue btn--sm" onClick={onIosHint} aria-label="Install the Anchor Foundation app"><Download size={15} aria-hidden /> App</button>
+          ) : (
+            <a className="btn btn--blue btn--sm" href={APP.url} download="Anchor-Foundation.apk" aria-label="Download the Anchor Foundation app"><Download size={15} aria-hidden /> <span>Get app</span></a>
           )}
           <a href="#give" className="btn btn--red btn--sm"><Heart size={15} aria-hidden /> Give</a>
           <button className="icon-btn menu-btn" aria-expanded={open} aria-controls="menu" aria-label={open ? 'Close menu' : 'Open menu'} onClick={() => setOpen(!open)}>

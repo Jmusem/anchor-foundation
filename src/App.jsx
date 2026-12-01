@@ -8,6 +8,7 @@ import Departments from './components/Departments'
 import Events from './components/Events'
 import Gallery from './components/Gallery'
 import GetApp from './components/GetApp'
+import AppBanner from './components/AppBanner'
 import Donate from './components/Donate'
 import Contact from './components/Contact'
 import Footer from './components/Footer'
@@ -38,6 +39,7 @@ export default function App() {
         <Contact />
       </main>
       <Footer />
+      <AppBanner />
       <Schema />
       {box && <Lightbox title={box.title} photos={box.photos} index={box.index} onClose={close} onIndex={setIndex} />}
       {iosHint && (
