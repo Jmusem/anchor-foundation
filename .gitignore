@@ -24,3 +24,13 @@ dist-ssr
 *.sw?
 
 dist-ssr
+
+# Android build output and local settings (signing keys live outside the repo)
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/app/src/main/assets/www/
+*.keystore
+*.jks
+keystore.properties

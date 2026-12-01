@@ -11,7 +11,7 @@ export default function Schema() {
       logo: `${SITE.url}/icon-512.png`,
       image: `${SITE.url}/og-image.jpg`,
       description:
-        'Anchor Foundation empowers communities in Kenya through youth sports, worship, children’s home visits, free health camps, mentorship and tree planting.',
+        'Anchor Foundation empowers communities in Kenya through charity events, talent nurturing, mentorship, health camps, faith and media.',
       email: SITE.email,
       telephone: SITE.phone,
       areaServed: { '@type': 'Country', name: 'Kenya' },

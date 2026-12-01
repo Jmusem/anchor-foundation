@@ -1,7 +1,6 @@
 import { useEffect, useRef } from 'react'
 
 // Fades content in as it scrolls into view. Content stays fully visible without JavaScript.
-// eslint-disable-next-line no-unused-vars -- Tag is used as a JSX element
 export default function Reveal({ as: Tag = 'div', className = '', delay = 0, children, ...rest }) {
   const ref = useRef(null)
   useEffect(() => {

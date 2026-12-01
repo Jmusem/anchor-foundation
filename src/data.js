@@ -21,8 +21,32 @@ export const SOCIALS = [
 export const NAV = [
   { href: '#about', label: 'About' },
   { href: '#programs', label: 'Programs' },
+  { href: '#departments', label: 'Departments' },
   { href: '#events', label: 'Events' },
+  { href: '#gallery', label: 'Gallery' },
   { href: '#contact', label: 'Contact' },
+]
+
+export const MEET_URL = 'https://meet.google.com/etn-xwuh-djh'
+
+// Add the CEO's full name here and it appears on the website and in the app.
+export const CEO = {
+  name: '',
+  title: 'Chief Executive Officer',
+  text: 'Leading Anchor Foundation in its mission to empower and uplift our community through mindset, equipping and empowerment.',
+}
+
+// The Android app offered on the website. Update when you publish a new APK in public/downloads.
+export const APP = { url: '/downloads/anchor-foundation.apk', version: '1.0.0', size: '13 MB' }
+
+export const DEPARTMENTS = [
+  { icon: 'church', title: 'Religion', text: 'Places of faith, spiritual growth and moral guidance.', head: 'Dennis Karani' },
+  { icon: 'family', title: 'Family', text: 'The basic unit of society and the foundation for raising children.', head: 'Grace Wanjiru' },
+  { icon: 'education', title: 'Education', text: 'Schools, teachers and systems that train the minds of the next generation.', head: 'Njoroge Muiruri' },
+  { icon: 'government', title: 'Government (Politics)', text: 'Leaders and laws that maintain order and authority.', head: 'Patron' },
+  { icon: 'media', title: 'Media', text: 'News and mass communication channels that report events and guide public perception.', head: 'Brenda Masaku' },
+  { icon: 'arts', title: 'Arts and Entertainment', text: 'Music, sports, film and cultural celebrations.', head: 'Felix Mwangi' },
+  { icon: 'business', title: 'Business', text: 'Commerce, finance and the production of resources.', head: 'Brenda Kithaka' },
 ]
 
 export const PILLARS = [
@@ -43,25 +67,82 @@ export const VALUES = [
   { title: 'Empowerment through education', text: 'Knowledge and mentorship that change life stories.' },
 ]
 
-export const ACTIVITIES = [
-  { when: 'Every Thursday', title: 'Gathering of Anchors', text: 'Our weekly gathering of worship and fellowship, 9:00 – 10:00 pm.' },
-  { when: 'League season', title: 'Anchor FC', text: 'Follow our league fixtures on Facebook, Instagram and TikTok (Anchor Foundation).' },
-  { when: 'Throughout the year', title: 'Free health camps', text: 'Free diagnosis and health consultations for the community.' },
-  { when: 'Annually', title: "Children's home visits", text: 'We visit a children’s home each year in any of Kenya’s 47 counties. Need our help? Contact us.' },
-  { when: '10th October', title: 'Anchor Ride Day', text: 'Our annual cycling event bringing the community together.' },
-  { when: 'School terms', title: 'Mentorship', text: 'Mentorship programmes in primary schools, high schools and campuses.' },
-  { when: 'Second Sunday of December', title: 'Thanksgiving', text: 'A day of gratitude, worship and celebration with the Anchor family.' },
-  { when: 'Planting seasons', title: 'Tree planting', text: 'Planting and donating trees to schools, churches and communities.' },
+// Programmes. `photos` are file names under src/assets (without .webp); the first one is the cover.
+const range = (prefix, list) => list.map((n) => `${prefix}${n}`)
+const home = range('programs/homevisit/homevisit_', [9, 1, 3, 4, 6, 7, 8, 2, 5, '_'])
+const sport = (n) => `programs/sports/anch_sport${n}`
+const worship = range('programs/worship/', ['a', 'a4', 'a1', 'a33', 'a3', 'a5'])
+const trees = range('programs/treeplanting/', ['ee', 'tt2', 't', 'tttt', 'tt', 't3', 'e', 'ffy', 'tg', 'tt4', 'yy'])
+const football = ['programs/sports/football2', sport(10), sport(12), sport(9)]
+const riders = [sport(4), sport(1), 'anchor_4', sport(2), sport(3)]
+
+export const PROGRAMS = [
+  {
+    id: 'charity', icon: 'charity', title: 'Charity Events', tagline: 'Love in action',
+    description: 'We bring meals, supplies, care and company to the people who need them most.',
+    items: ['Children’s homes', 'The elderly', 'People with disabilities'],
+    photos: [...home, 'anchor_5', 'homevisit2'],
+  },
+  {
+    id: 'talent', icon: 'talent', title: 'Talent Nurturing', tagline: 'Discover and grow gifts',
+    description: 'Sport, dance and music that build discipline, teamwork and confidence in young people.',
+    groups: [
+      { name: 'Football', items: ['Anchor FC', 'Under 18', 'Legendary Team'] },
+      { name: 'More sport', items: ['Skating', 'Volleyball', 'Basketball'] },
+      { name: 'Anchor Riders', items: ['Anchor Ride Day, every 10th October'] },
+      { name: 'Creative arts', items: ['Dancing Crew', 'Anchor Band'] },
+    ],
+    photos: [...football, sport(11), sport(8), ...riders],
+  },
+  {
+    id: 'mentorship', icon: 'education', title: 'Mentorship', tagline: 'Guiding the next generation',
+    description: 'Programmes that walk with learners and students as they make life-shaping choices.',
+    items: ['College', 'High school', 'Primary school'],
+    photos: ['streetkids1', 'streetkids2'],
+  },
+  {
+    id: 'health', icon: 'health', title: 'Health Camps', tagline: 'Care that comes to you',
+    description: 'Diagnosis in different towns and villages through partnership with our medical team.',
+    items: ['Blood pressure checks', 'Sugar and weight checks', 'Health consultations'],
+    photos: ['medical2', 'medical1'],
+  },
+  {
+    id: 'spiritual', icon: 'church', title: 'Spiritual', tagline: 'Faith at the centre',
+    description: 'Weekly fellowship online and a yearly worship event that gathers the Anchor family.',
+    items: ['Gathering of Anchors, Thursdays 9–10 PM EAT', 'Worship event, last Friday of April'],
+    photos: [...worship, 'programs/worship/a7'],
+    link: { label: 'Join Thursday gathering', url: MEET_URL },
+  },
+  {
+    id: 'media', icon: 'media', title: 'Media', tagline: 'Anchor Podcast',
+    description: 'Catch the Anchor Podcast on our YouTube and Facebook pages.',
+    items: ['Anchor Podcast on YouTube', 'Anchor Podcast on Facebook'],
+    photos: [],
+    link: { label: 'Watch on YouTube', url: SOCIALS[3].url },
+    link2: { label: 'Facebook', url: SOCIALS[0].url },
+  },
+  {
+    id: 'trees', icon: 'tree', title: 'Tree Planting', tagline: 'A greener Kenya',
+    description: 'Planting and donating trees to schools, churches and neighbourhoods.',
+    items: ['Schools', 'Churches', 'Communities'],
+    photos: trees,
+  },
+  {
+    id: 'sign', icon: 'hand', title: 'Sign Language Classes', tagline: 'Everyone included',
+    description: 'Free classes open to both the hearing and the deaf.',
+    items: ['Free to join', 'Hearing and deaf learners'],
+    photos: ['signlanguage1'],
+  },
 ]
 
-// Programmes. `folder` selects the photo folder under src/assets/programs (or `files` for loose images).
-export const PROGRAMS = [
-  { id: 'sports', icon: 'trophy', title: 'Sporty Events', folder: 'sports', description: 'Empowering the youth through sports, teamwork and discipline — home of Anchor FC.' },
-  { id: 'worship', icon: 'church', title: 'Worship Concerts', folder: 'worship', description: 'Building faith and community through music, worship and the Gathering of Anchors.' },
-  { id: 'homevisit', icon: 'house', title: "Children's Home Visits", folder: 'homevisit', description: 'Bringing love, meals, care and mentorship to children in need.' },
-  { id: 'trees', icon: 'tree', title: 'Tree Planting', folder: 'treeplanting', description: 'Planting trees in schools, churches and neighbourhoods for a greener Kenya.' },
-  { id: 'health', icon: 'health', title: 'Free Health Camps', files: ['medical1', 'medical2'], description: 'Free blood pressure, weight and sugar checks and consultations for the community.' },
-  { id: 'sign', icon: 'hand', title: 'Sign Language Classes', files: ['signlanguage1'], description: 'Free classes open to both the hearing and the deaf, building an inclusive community.' },
+export const GALLERY = [
+  { id: 'charity', label: 'Charity', photos: [...home, 'anchor_5', 'homevisit1', 'homevisit2'] },
+  { id: 'football', label: 'Football', photos: [...football, sport(11), sport(8)] },
+  { id: 'riders', label: 'Riders', photos: riders },
+  { id: 'worship', label: 'Worship', photos: worship },
+  { id: 'community', label: 'Community', photos: ['streetkids1', 'streetkids2', 'medical2'] },
+  { id: 'trees', label: 'Trees', photos: trees },
+  { id: 'posters', label: 'Posters', photos: ['programs/events/sports', 'programs/sports/football1', sport(5), sport(7), sport(6), 'programs/worship/a7', 'medical1', 'signlanguage1', 'anchor_12'] },
 ]
 
 // 24-hour local (Kenya, EAT = UTC+3) start times.

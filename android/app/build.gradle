@@ -1,0 +1,49 @@
+plugins {
+    id 'com.android.application'
+}
+
+// The signing key stays outside the repository. Point ANCHOR_KEYSTORE_PROPERTIES at a file with
+// storeFile, storePassword, keyAlias and keyPassword.
+def keyFile = System.getenv('ANCHOR_KEYSTORE_PROPERTIES')
+def keys = new Properties()
+if (keyFile) file(keyFile).withInputStream { keys.load(it) }
+
+android {
+    namespace 'ke.co.anchorfoundation.app'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId 'ke.co.anchorfoundation.app'
+        minSdk 24
+        targetSdk 36
+        versionCode 1
+        versionName '1.0.0'
+    }
+
+    signingConfigs {
+        release {
+            if (keyFile) {
+                storeFile file(keys['storeFile'])
+                storePassword keys['storePassword']
+                keyAlias keys['keyAlias']
+                keyPassword keys['keyPassword']
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (keyFile) signingConfig signingConfigs.release
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'androidx.webkit:webkit:1.12.1'
+}

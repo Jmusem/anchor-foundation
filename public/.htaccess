@@ -39,4 +39,5 @@ RewriteRule ^(.*)$ https://%{HTTP_HOST}/$1 [L,R=301]
 </FilesMatch>
 
 AddType application/manifest+json .webmanifest
+AddType application/vnd.android.package-archive .apk
 ErrorDocument 404 /index.html

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Quick actions shown when the app icon is long-pressed (Android 7.1+). -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="meet" android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="@string/sc_meet">
+        <intent android:action="android.intent.action.VIEW" android:data="https://meet.google.com/etn-xwuh-djh" />
+    </shortcut>
+    <shortcut android:shortcutId="give" android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="@string/sc_give">
+        <intent android:action="android.intent.action.VIEW"
+            android:targetPackage="ke.co.anchorfoundation.app"
+            android:targetClass="ke.co.anchorfoundation.app.MainActivity">
+            <extra android:name="screen" android:value="give" />
+        </intent>
+    </shortcut>
+    <shortcut android:shortcutId="events" android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="@string/sc_events">
+        <intent android:action="android.intent.action.VIEW"
+            android:targetPackage="ke.co.anchorfoundation.app"
+            android:targetClass="ke.co.anchorfoundation.app.MainActivity">
+            <extra android:name="screen" android:value="events" />
+        </intent>
+    </shortcut>
+    <shortcut android:shortcutId="whatsapp" android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="@string/sc_whatsapp">
+        <intent android:action="android.intent.action.VIEW" android:data="https://wa.me/254741973192" />
+    </shortcut>
+</shortcuts>

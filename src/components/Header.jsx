@@ -1,51 +1,45 @@
-import { NAV, SITE, SOCIALS } from '../data'
+import { useEffect, useState } from 'react'
+import { NAV, SITE } from '../data'
 import { logo } from '../assets'
 import { useInstall, useScrollSpy } from '../hooks'
-import { Download, Mail, Phone, SOCIAL_ICONS } from './Icons'
+import { Download, Heart, Menu, X } from './Icons'
 
 export default function Header({ onIosHint }) {
   const active = useScrollSpy()
   const { canInstall, showIosHint, install } = useInstall()
+  const [open, setOpen] = useState(false)
+  const [solid, setSolid] = useState(false)
+
+  useEffect(() => {
+    const onScroll = () => setSolid(window.scrollY > 24)
+    const onKey = (e) => e.key === 'Escape' && setOpen(false)
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('keydown', onKey)
+    return () => { window.removeEventListener('scroll', onScroll); window.removeEventListener('keydown', onKey) }
+  }, [])
 
   return (
-    <header className="header">
-      <div className="topbar">
-        <div className="container topbar__in">
-          <p>
-            <a href={SITE.phoneHref}><Phone size={13} aria-hidden /> {SITE.phone}</a>
-            <a href={`mailto:${SITE.email}`}><Mail size={13} aria-hidden /> {SITE.email}</a>
-          </p>
-          <div className="topbar__right">
-            <span className="topbar__social">
-              {SOCIALS.map((s) => {
-                const Icon = SOCIAL_ICONS[s.key]
-                return <a key={s.key} href={s.url} target="_blank" rel="noopener noreferrer" aria-label={s.name}><Icon size={14} aria-hidden /></a>
-              })}
-            </span>
-            <a href="#donate" className="topbar__donate">Donate Now</a>
-          </div>
-        </div>
-      </div>
-
+    <header className={`header ${solid || open ? 'is-solid' : ''}`}>
       <div className="header__bar container">
-        <a href="#top" className="brand" aria-label={`${SITE.name} – home`}>
-          <img src={logo} alt={SITE.name} width="150" height="86" />
+        <a href="#top" className="brand" aria-label={`${SITE.name} – home`} onClick={() => setOpen(false)}>
+          <img src={logo} alt={SITE.name} width="600" height="342" />
         </a>
 
-        <nav className="nav" aria-label="Main">
-          <a href="#top" className={active === 'top' ? 'is-active' : ''}>Home</a>
+        <nav id="menu" className={`nav ${open ? 'is-open' : ''}`} aria-label="Main">
           {NAV.map((n) => (
-            <a key={n.href} href={n.href} className={active === n.href.slice(1) ? 'is-active' : ''}>{n.label}</a>
+            <a key={n.href} href={n.href} className={active === n.href.slice(1) ? 'is-active' : ''} onClick={() => setOpen(false)}>{n.label}</a>
           ))}
         </nav>
 
         <div className="header__tools">
           {(canInstall || showIosHint) && (
-            <button className="btn btn--line btn--sm" onClick={canInstall ? install : onIosHint} aria-label="Install the Anchor Foundation app">
-              <Download size={15} aria-hidden /> <span className="hide-sm">Install app</span>
-            </button>
+            <button className="icon-btn" onClick={canInstall ? install : onIosHint} aria-label="Install the Anchor Foundation app"><Download size={18} aria-hidden /></button>
           )}
-          <a href="#donate" className="btn btn--orange btn--sm header__give">Donate Now</a>
+          <a href="#give" className="btn btn--red btn--sm"><Heart size={15} aria-hidden /> Give</a>
+          <button className="icon-btn menu-btn" aria-expanded={open} aria-controls="menu" aria-label={open ? 'Close menu' : 'Open menu'} onClick={() => setOpen(!open)}>
+            {open ? <X size={20} aria-hidden /> : <Menu size={20} aria-hidden />}
+          </button>
         </div>
       </div>
     </header>

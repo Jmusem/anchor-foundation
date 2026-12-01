@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Anchor Foundation</string>
+    <string name="no_app">No app on this phone can open that.</string>
+    <string name="sc_meet">Join gathering</string>
+    <string name="sc_give">Give</string>
+    <string name="sc_events">Events</string>
+    <string name="sc_whatsapp">WhatsApp us</string>
+</resources>

@@ -1,88 +1,70 @@
-import { useCallback, useState } from 'react'
-import { ACTIVITIES, PROGRAMS } from '../data'
-import { filePhotos, folderPhotos } from '../assets'
-import { PROGRAM_ICONS, ArrowRight, Images } from './Icons'
-import Lightbox from './Lightbox'
+import { useState } from 'react'
+import { PROGRAMS } from '../data'
+import { photos } from '../assets'
+import { ICONS, Images, ArrowUpRight, Play } from './Icons'
 import Reveal from './Reveal'
 
-const programs = PROGRAMS.map((p) => ({ ...p, photos: p.folder ? folderPhotos(p.folder) : filePhotos(p.files) }))
-const moments = ['homevisit', 'sports', 'worship', 'treeplanting'].flatMap((f) => folderPhotos(f).slice(0, 4))
+const programs = PROGRAMS.map((p) => ({ ...p, shots: photos(p.photos) }))
 
-export default function Programs() {
-  const [box, setBox] = useState(null)
-  const [all, setAll] = useState(false)
-  const close = useCallback(() => setBox(null), [])
-  const setIndex = useCallback((i) => setBox((b) => (b ? { ...b, index: i } : b)), [])
-  const shown = all ? moments : moments.slice(0, 8)
-
+export default function Programs({ onOpen }) {
+  const [id, setId] = useState(programs[0].id)
   return (
-    <>
-      <section className="section section--alt" id="programs">
-        <div className="container">
-          <Reveal className="head">
-            <span className="tag">What we do</span>
-            <h2>Our Programs</h2>
-            <p>From the football pitch to the children’s home, every program is built to lift people up.</p>
-          </Reveal>
+    <section className="section section--alt" id="programs">
+      <div className="container">
+        <Reveal className="head">
+          <span className="eyebrow">What we do</span>
+          <h2>Our Programmes</h2>
+          <p>From the football pitch to the children’s home, every programme is built to lift people up.</p>
+        </Reveal>
 
-          <div className="programs">
-            {programs.map((p, i) => {
-              const Icon = PROGRAM_ICONS[p.icon]
-              const cover = p.photos[0]
-              const open = () => setBox({ title: p.title, photos: p.photos, index: 0 })
-              return (
-                <Reveal as="article" className="glass program" key={p.id} delay={(i % 3) * 80}>
-                  <button className="program__media" onClick={open} aria-label={`View ${p.photos.length} photos: ${p.title}`}>
-                    <img src={cover.thumb} width={cover.w} height={cover.h} alt={`${p.title} – Anchor Foundation`} loading="lazy" decoding="async" />
-                    <span className="program__count"><Images size={14} aria-hidden /> {p.photos.length}</span>
-                  </button>
-                  <div className="program__body">
-                    <span className="chip"><Icon size={20} aria-hidden /></span>
-                    <h3>{p.title}</h3>
-                    <p>{p.description}</p>
-                    <button className="link" onClick={open}>View photos <ArrowRight size={16} aria-hidden /></button>
-                  </div>
-                </Reveal>
-              )
-            })}
-          </div>
-
-          <Reveal className="glass activities">
-            <h3>Key Activities</h3>
-            <ul>
-              {ACTIVITIES.map((a) => (
-                <li key={a.title}>
-                  <span className="activities__when">{a.when}</span>
-                  <strong>{a.title}</strong>
-                  <span>{a.text}</span>
-                </li>
-              ))}
-            </ul>
-          </Reveal>
-        </div>
-      </section>
-
-      <section className="section" id="moments">
-        <div className="container">
-          <Reveal className="head">
-            <span className="tag">Gallery</span>
-            <h2>Moments That Matter</h2>
-            <p>A look at life with the Anchor family.</p>
-          </Reveal>
-          <div className="gallery">
-            {shown.map((p, i) => (
-              <button key={p.thumb} onClick={() => setBox({ title: 'Anchor Foundation moments', photos: moments, index: i })} aria-label={`Open photo ${i + 1}`}>
-                <img src={p.thumb} width={p.w} height={p.h} alt="Anchor Foundation community moment" loading="lazy" decoding="async" />
+        <div className="tabs" role="tablist" aria-label="Programmes">
+          {programs.map((p) => {
+            const Icon = ICONS[p.icon]
+            return (
+              <button key={p.id} id={`tab-${p.id}`} role="tab" aria-selected={id === p.id} aria-controls={`panel-${p.id}`} onClick={() => setId(p.id)}>
+                <Icon size={18} aria-hidden /> {p.title}
               </button>
-            ))}
-          </div>
-          {!all && moments.length > 8 && (
-            <div className="center"><button className="btn btn--line btn--lg" onClick={() => setAll(true)}>Show all {moments.length} photos</button></div>
-          )}
+            )
+          })}
         </div>
-      </section>
 
-      {box && <Lightbox title={box.title} photos={box.photos} index={box.index} onClose={close} onIndex={setIndex} />}
-    </>
+        {/* every panel stays in the page (good for search engines); only the chosen one is shown */}
+        {programs.map((p) => (
+          <article key={p.id} id={`panel-${p.id}`} role="tabpanel" aria-labelledby={`tab-${p.id}`} className="card program" hidden={id !== p.id}>
+            <div className="program__body">
+              <span className="eyebrow">{p.tagline}</span>
+              <h3>{p.title}</h3>
+              <p>{p.description}</p>
+              {p.items && <ul className="ticks">{p.items.map((x) => <li key={x}>{x}</li>)}</ul>}
+              {p.groups && (
+                <div className="groups">
+                  {p.groups.map((g) => (
+                    <div key={g.name}><h4>{g.name}</h4><ul className="tags">{g.items.map((x) => <li key={x}>{x}</li>)}</ul></div>
+                  ))}
+                </div>
+              )}
+              <div className="program__actions">
+                {p.link && <a className="btn btn--blue" href={p.link.url} target="_blank" rel="noopener noreferrer">{p.link.label} <ArrowUpRight size={16} aria-hidden /></a>}
+                {p.link2 && <a className="btn btn--ghost" href={p.link2.url} target="_blank" rel="noopener noreferrer">{p.link2.label}</a>}
+                {p.shots.length > 0 && <button className="btn btn--ghost" onClick={() => onOpen(p.title, p.shots, 0)}><Images size={16} aria-hidden /> View photos ({p.shots.length})</button>}
+              </div>
+            </div>
+            {p.shots.length > 0 ? (
+              <div className={`mosaic mosaic--${Math.min(3, p.shots.length)}`}>
+                {p.shots.slice(0, 3).map((s, i) => (
+                  <button key={s.key} onClick={() => onOpen(p.title, p.shots, i)} aria-label={`Open ${p.title} photo ${i + 1}`}>
+                    <img src={i === 0 ? s.full : s.thumb} width={s.w} height={s.h} alt={`${p.title} – Anchor Foundation`} loading="lazy" />
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <a className="podcast" href={p.link.url} target="_blank" rel="noopener noreferrer" aria-label="Watch the Anchor Podcast">
+                <span><Play size={34} aria-hidden /></span><strong>Anchor Podcast</strong><small>YouTube · Facebook</small>
+              </a>
+            )}
+          </article>
+        ))}
+      </div>
+    </section>
   )
 }

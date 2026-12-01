@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 
-export const SECTION_IDS = ['top', 'about', 'programs', 'moments', 'events', 'donate', 'contact']
+export const SECTION_IDS = ['top', 'about', 'leadership', 'programs', 'departments', 'events', 'gallery', 'app', 'give', 'contact']
 
 // Highlights whichever section is currently in the middle of the screen.
 export function useScrollSpy(ids = SECTION_IDS) {
@@ -23,19 +23,6 @@ export function useScrollSpy(ids = SECTION_IDS) {
     return () => io.disconnect()
   }, [ids])
   return active
-}
-
-// Light / dark theme, remembered per visitor. The first value is set before paint by a script in index.html.
-export function useTheme() {
-  const [theme, setTheme] = useState('light')
-  useEffect(() => setTheme(document.documentElement.getAttribute('data-theme') || 'light'), [])
-  const toggle = () => {
-    const next = theme === 'dark' ? 'light' : 'dark'
-    setTheme(next)
-    document.documentElement.setAttribute('data-theme', next)
-    try { localStorage.setItem('theme', next) } catch { /* private mode */ }
-  }
-  return [theme, toggle]
 }
 
 // Install-as-app support (Chrome/Edge/Android prompt, plus a hint for iOS Safari).

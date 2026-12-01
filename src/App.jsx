@@ -1,18 +1,26 @@
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 import Header from './components/Header'
 import Hero from './components/Hero'
 import About from './components/About'
+import Leadership from './components/Leadership'
 import Programs from './components/Programs'
+import Departments from './components/Departments'
 import Events from './components/Events'
+import Gallery from './components/Gallery'
+import GetApp from './components/GetApp'
 import Donate from './components/Donate'
 import Contact from './components/Contact'
 import Footer from './components/Footer'
-import TabBar from './components/TabBar'
+import Lightbox from './components/Lightbox'
 import Schema from './components/Schema'
 import { Share, X } from './components/Icons'
 
 export default function App() {
   const [iosHint, setIosHint] = useState(false)
+  const [box, setBox] = useState(null)
+  const open = useCallback((title, photos, index) => setBox({ title, photos, index }), [])
+  const close = useCallback(() => setBox(null), [])
+  const setIndex = useCallback((i) => setBox((b) => (b ? { ...b, index: i } : b)), [])
   return (
     <>
       <a className="skip-link" href="#main">Skip to content</a>
@@ -20,17 +28,21 @@ export default function App() {
       <main id="main">
         <Hero />
         <About />
-        <Programs />
+        <Leadership />
+        <Programs onOpen={open} />
+        <Departments />
         <Events />
+        <Gallery onOpen={open} />
+        <GetApp />
         <Donate />
         <Contact />
       </main>
       <Footer />
-      <TabBar />
       <Schema />
+      {box && <Lightbox title={box.title} photos={box.photos} index={box.index} onClose={close} onIndex={setIndex} />}
       {iosHint && (
         <div className="sheet" role="dialog" aria-label="Install the app" onClick={() => setIosHint(false)}>
-          <div className="sheet__card" onClick={(e) => e.stopPropagation()}>
+          <div className="card sheet__card" onClick={(e) => e.stopPropagation()}>
             <button className="icon-btn sheet__x" aria-label="Close" onClick={() => setIosHint(false)}><X size={18} /></button>
             <h3>Install Anchor Foundation</h3>
             <p>Tap <Share size={16} aria-label="Share" style={{ verticalAlign: '-3px' }} /> in Safari, then <strong>Add to Home Screen</strong>.</p>

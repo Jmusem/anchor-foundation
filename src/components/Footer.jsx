@@ -7,13 +7,14 @@ export default function Footer() {
     <footer className="footer">
       <div className="container footer__grid">
         <div>
-          <img src={logo} alt={SITE.name} width="140" height="80" loading="lazy" className="footer__logo" />
+          <img src={logo} alt={SITE.name} width="600" height="342" loading="lazy" className="footer__logo" />
           <p>Mindset · Equipping · Empowerment.<br />Empowering communities across Kenya.</p>
         </div>
         <nav aria-label="Footer">
           <h4>Explore</h4>
           {NAV.map((n) => <a key={n.href} href={n.href}>{n.label}</a>)}
-          <a href="#donate">Donate</a>
+          <a href="#give">Give</a>
+          <a href="#app">Android app</a>
         </nav>
         <div>
           <h4>Connect</h4>

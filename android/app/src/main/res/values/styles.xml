@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="navy">#040A1F</color>
+    <color name="white">#FFFFFF</color>
+
+    <!-- White start screen so the logo shows in its own colours; the app itself is navy. -->
+    <style name="AppTheme" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@drawable/splash</item>
+        <item name="android:statusBarColor">@color/navy</item>
+        <item name="android:navigationBarColor">@color/navy</item>
+        <item name="android:colorAccent">#3D7BFF</item>
+    </style>
+</resources>

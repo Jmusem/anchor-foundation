@@ -1,17 +1,19 @@
 {
   "name": "anchor-foundation",
   "private": true,
-  "version": "2.0.0",
+  "version": "3.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "vite build && vite build --ssr src/entry-server.jsx --outDir dist-ssr && node scripts/prerender.mjs",
     "preview": "vite preview",
+    "build:app": "vite build --config vite.app.config.js",
     "lint": "eslint .",
     "images": "node scripts/optimize-images.mjs && node scripts/photo-dims.mjs",
     "icons": "node scripts/make-icons.mjs"
   },
   "dependencies": {
+    "@fontsource-variable/plus-jakarta-sans": "^5.3.0",
     "lucide-react": "^0.575.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0"

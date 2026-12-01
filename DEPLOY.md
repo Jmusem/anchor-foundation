@@ -26,6 +26,11 @@ In cPanel → Security → **Manage API Tokens** → Create (name it `github-dep
 Edit text/dates in `src/data.js` (events, programs, contacts), commit to `main` – the site updates in about 2 minutes.
 Watch progress under the repo's **Actions** tab.
 
+## Android app
+The download offered on the site is `public/downloads/anchor-foundation.apk`. To update it: raise `versionCode` in `android/app/build.gradle`,
+`npm run build:app`, build in `android/` with `ANCHOR_KEYSTORE_PROPERTIES` pointing at your private signing key file,
+copy the APK over that file and update `APP` in `src/data.js`.
+
 ## Local
 `npm install` · `npm run dev` (live preview) · `npm run build` (production build into `dist/`).
 New photos: drop JPG/PNG into `src/assets/...` and run `npm run images`, then delete the originals.

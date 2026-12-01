@@ -22,6 +22,7 @@ self.addEventListener('fetch', (e) => {
   const sameOrigin = url.origin === self.location.origin
   const isFont = url.hostname === 'fonts.gstatic.com' || url.hostname === 'fonts.googleapis.com'
   if (!sameOrigin && !isFont) return
+  if (url.pathname.startsWith('/downloads/')) return // the app file always comes straight from the server
 
   // Pages: network first (always fresh when online), cached copy when offline.
   if (req.mode === 'navigate') {

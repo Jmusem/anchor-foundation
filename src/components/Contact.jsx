@@ -41,18 +41,18 @@ export default function Contact() {
     <section className="section" id="contact">
       <div className="container">
         <Reveal className="head">
-          <span className="tag">Get in touch</span>
+          <span className="eyebrow">Get in touch</span>
           <h2>Contact Anchor Foundation</h2>
           <p>Want to volunteer, partner with us, or request a visit? We’d love to hear from you.</p>
         </Reveal>
 
         <div className="contact">
-          <Reveal as="form" className="glass form" onSubmit={onSubmit}>
+          <Reveal as="form" className="card form" onSubmit={onSubmit}>
             <label>Full name<input name="name" type="text" autoComplete="name" required /></label>
             <label>Email address<input name="email" type="email" autoComplete="email" required /></label>
             <label>Message<textarea name="message" rows="5" required /></label>
             <input className="hp" name="website" tabIndex="-1" autoComplete="off" aria-hidden="true" />
-            <button className="btn btn--orange btn--lg" type="submit" disabled={state === 'sending'}>
+            <button className="btn btn--blue btn--lg" type="submit" disabled={state === 'sending'}>
               <Send size={18} aria-hidden /> {state === 'sending' ? 'Sending…' : 'Send message'}
             </button>
             <p className="form__status" role="status" aria-live="polite">
@@ -61,7 +61,7 @@ export default function Contact() {
             </p>
           </Reveal>
 
-          <Reveal className="glass info" delay={100}>
+          <Reveal className="card info" delay={100}>
             <h3>Get in touch</h3>
             <ul>
               <li><span className="chip"><Mail size={20} aria-hidden /></span><a href={`mailto:${SITE.email}`}>{SITE.email}</a></li>
