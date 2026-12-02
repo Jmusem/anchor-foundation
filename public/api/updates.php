@@ -104,7 +104,14 @@ function current_user(array $auth): array
 }
 function public_user(array $u): array
 {
-    return ['id' => $u['id'], 'name' => $u['name'], 'username' => $u['username'], 'role' => $u['role']];
+    return ['id' => $u['id'], 'name' => $u['name'], 'username' => $u['username'], 'email' => $u['email'] ?? '', 'role' => $u['role']];
+}
+function clean_email($v): string
+{
+    $v = strtolower(trim((string)$v));
+    if ($v === '') return '';
+    if (strlen($v) > 120 || !filter_var($v, FILTER_VALIDATE_EMAIL)) fail(422, 'That email address does not look right.');
+    return $v;
 }
 function new_user(array $in, array $existing): array
 {
@@ -116,7 +123,8 @@ function new_user(array $in, array $existing): array
     if (!preg_match('/^[a-z0-9._-]{3,30}$/', $username)) fail(422, 'The username needs 3 to 30 letters or numbers (no spaces).');
     foreach ($existing as $u) if ($u['username'] === $username) fail(409, 'That username is already used.');
     if (strlen($password) < 8) fail(422, 'Use a password of at least 8 characters.');
-    return ['id' => bin2hex(random_bytes(4)), 'name' => $name, 'username' => $username, 'role' => $role, 'hash' => password_hash($password, PASSWORD_DEFAULT), 'created' => date('c')];
+    $email = clean_email($in['email'] ?? '');
+    return ['id' => bin2hex(random_bytes(4)), 'name' => $name, 'username' => $username, 'email' => $email, 'role' => $role, 'hash' => password_hash($password, PASSWORD_DEFAULT), 'created' => date('c')];
 }
 function text($v, int $max): string
 {
@@ -135,7 +143,7 @@ if ($action === 'setup') {
     if (too_many_tries($dir, 'setup')) fail(429, 'Too many tries. Wait 15 minutes.');
     $code = strtoupper(trim((string)($in['code'] ?? '')));
     if ($want === '' || !hash_equals($want, hash('sha256', $code))) { note_failure($dir, 'setup'); fail(403, 'That setup code is not right.'); }
-    $first = new_user(['name' => $in['name'] ?? '', 'username' => $in['username'] ?? '', 'password' => $in['password'] ?? '', 'role' => 'admin'], []);
+    $first = new_user(['name' => $in['name'] ?? '', 'username' => $in['username'] ?? '', 'email' => $in['email'] ?? '', 'password' => $in['password'] ?? '', 'role' => 'admin'], []);
     $auth = ['secret' => bin2hex(random_bytes(32)), 'users' => [$first]];
     write_json($authFile, $auth);
     echo json_encode(['token' => make_token($auth, $first['id']), 'user' => public_user($first)]);
@@ -192,6 +200,7 @@ if (str_starts_with($action, 'user_')) {
         if ($auth['users'][$idx]['role'] === 'admin' && $role !== 'admin' && admin_count($auth['users']) < 2) fail(422, 'There must always be at least one admin.');
         $auth['users'][$idx]['role'] = $role;
         if (isset($in['name']) && text($in['name'], 60) !== '') $auth['users'][$idx]['name'] = text($in['name'], 60);
+        if (isset($in['email'])) $auth['users'][$idx]['email'] = clean_email($in['email']);
         if (($in['password'] ?? '') !== '') {
             if (strlen((string)$in['password']) < 8) fail(422, 'Use a password of at least 8 characters.');
             $auth['users'][$idx]['hash'] = password_hash((string)$in['password'], PASSWORD_DEFAULT);

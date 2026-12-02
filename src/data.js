@@ -39,7 +39,7 @@ export const CEO = {
 }
 
 // The Android app offered on the website. Update when you publish a new APK in public/downloads.
-export const APP = { url: '/downloads/anchor-foundation.apk', version: '1.1.0', size: '13 MB' }
+export const APP = { url: '/downloads/anchor-foundation.apk', version: '1.2.0', size: '13 MB' }
 
 export const DEPARTMENTS = [
   { icon: 'church', title: 'Religion', text: 'Places of faith, spiritual growth and moral guidance.', head: 'Dennis Karani' },

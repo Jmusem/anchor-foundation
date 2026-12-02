@@ -6,14 +6,17 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#040a1f">
 <title>Anchor Foundation – Team updates</title>
-<link rel="icon" href="/favicon.ico">
+<link rel="icon" href="/favicon.ico?v=3" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=3">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3">
 <style>
 :root{--bg:#040a1f;--card:#0b1740;--card2:#101f52;--line:rgba(130,165,255,.22);--text:#eaf0ff;--muted:#a8b6dc;--blue:#3d7bff;--red:#ff2f45;--green:#2fd38a;--cyan:#46d9ff}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:radial-gradient(900px 500px at 80% -10%,rgba(61,123,255,.25),transparent),var(--bg);color:var(--text);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100dvh;padding-bottom:env(safe-area-inset-bottom)}
 header.top{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(4,10,31,.92);backdrop-filter:blur(10px);z-index:5}
-header.top img{width:40px;height:40px;border-radius:10px}
+header.top .badge{display:block;background:#fff;border-radius:14px;padding:6px 10px;box-shadow:0 0 22px rgba(61,123,255,.6);line-height:0}
+header.top .badge img{height:44px;width:auto}
 header.top h1{font-size:17px;margin:0;flex:1}
 .userbar{display:flex;align-items:center;gap:8px;max-width:760px;margin:0 auto;padding:10px 16px 0}
 .userbar span{flex:1;min-width:0;font-weight:700;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -62,8 +65,8 @@ dialog h2{margin:0 0 4px}
 </head>
 <body>
 <header class="top">
-  <img src="/icon-192.png" alt="">
-  <h1>Team updates<small>Anchor Foundation</small></h1>
+  <span class="badge"><img src="/logo-anchor.webp?v=3" alt="Anchor Foundation" width="600" height="342"></span>
+  <h1>Team updates</h1>
 </header>
 <div class="userbar hide" id="bar"><span id="who"></span><button class="btn" id="acct">My account</button><button class="btn" id="out">Sign out</button></div>
 <main id="app"></main>
@@ -117,7 +120,7 @@ async function signIn() {
   app.innerHTML = ''
   const form = el(`<form class="card" autocomplete="on">
     <h2>${configured ? 'Sign in' : 'First time: create the admin account'}</h2>
-    <p class="muted">${configured ? 'Sign in with your own username and password to update matches, events and merchandise.' : 'Enter the setup code you were given, then create the first account. This person will be the Admin and can add everyone else.'}</p>
+    <p class="muted">${configured ? 'Sign in with your username and password to update matches, events and merchandise. No account yet? Ask the Anchor admin to add you.' : 'Enter the setup code you were given, then create the first account. This person will be the Admin and can add everyone else.'}</p>
     ${configured ? '' : '<label for="code">Setup code</label><input id="code" autocomplete="off" autocapitalize="characters" required placeholder="XXXX-XXXX-XXXX-XXXX"><label for="nm">Your name</label><input id="nm" autocomplete="name" required>'}
     <label for="un">Username</label><input id="un" autocomplete="username" autocapitalize="none" required placeholder="${configured ? '' : 'e.g. dennis'}">
     <label for="pw">${configured ? 'Password' : 'Password (at least 8 characters)'}</label>
@@ -305,7 +308,7 @@ function drawTeam() {
   call(JSON.stringify({ action: 'user_list' })).then((r) => { team = r.users; loading.remove(); list() }).catch((e) => { loading.textContent = e.message })
   const list = () => {
     for (const u of team) {
-      const c = el(`<div class="card"><h2>${esc(u.name)}${u.id === me.id ? ' <span class="pill">You</span>' : ''}</h2><div class="muted">@${esc(u.username)} · ${u.role === 'admin' ? 'Admin' : 'Editor'}</div>
+      const c = el(`<div class="card"><h2>${esc(u.name)}${u.id === me.id ? ' <span class="pill">You</span>' : ''}</h2><div class="muted">@${esc(u.username)} · ${u.role === 'admin' ? 'Admin' : 'Editor'}${u.email ? ' · ' + esc(u.email) : ''}</div>
         <div class="row" style="margin-top:12px"><button class="btn" data-a="edit">Change</button>${u.id === me.id ? '' : '<button class="btn danger" data-a="del">Remove</button>'}</div></div>`)
       c.onclick = (ev) => { const a = ev.target.dataset.a; if (a === 'del') sure(`Remove ${u.name}? They will not be able to sign in again.`, async () => { team = (await call(JSON.stringify({ action: 'user_delete', id: u.id }))).users }); else if (a) personForm(u) }
       box.append(c)
@@ -318,12 +321,13 @@ function personForm(u) {
   const d = ask(`<h2>${u ? 'Change ' + esc(u.name) : 'Add a person'}</h2>
     <label for="p-name">Name</label><input id="p-name" value="${esc(u?.name || '')}" required>
     ${u ? `<div class="muted" style="margin-top:8px">Username: @${esc(u.username)}</div>` : '<label for="p-user">Username</label><input id="p-user" autocapitalize="none" placeholder="e.g. grace" required>'}
+    <label for="p-mail">Email (optional)</label><input id="p-mail" type="email" autocapitalize="none" value="${esc(u?.email || '')}" placeholder="name@example.com">
     <label for="p-role">Can do</label><select id="p-role"><option value="editor">Editor: update matches, events and merchandise</option><option value="admin">Admin: everything, and add or remove people</option></select>
     <label for="p-pw">${u ? 'New password (leave empty to keep the old one)' : 'Starting password (at least 8 characters)'}</label><input id="p-pw" type="text" autocomplete="off" ${u ? '' : 'required'} placeholder="${u ? '' : 'Tell them this password; they can change it later'}">`,
   async (dlg) => {
     const g = (id) => $(id, dlg).value.trim()
-    const body = u ? { action: 'user_update', id: u.id, name: g('#p-name'), role: g('#p-role'), password: $('#p-pw', dlg).value }
-      : { action: 'user_add', name: g('#p-name'), username: g('#p-user'), role: g('#p-role'), password: $('#p-pw', dlg).value }
+    const body = u ? { action: 'user_update', id: u.id, name: g('#p-name'), email: g('#p-mail'), role: g('#p-role'), password: $('#p-pw', dlg).value }
+      : { action: 'user_add', name: g('#p-name'), username: g('#p-user'), email: g('#p-mail'), role: g('#p-role'), password: $('#p-pw', dlg).value }
     team = (await call(JSON.stringify(body))).users
     if (isMe) { me = team.find((x) => x.id === me.id) || me; if (me.role !== 'admin') tab = 'matches'; $('#who').textContent = `${me.name} · ${me.role === 'admin' ? 'Admin' : 'Editor'}` }
   }, u ? 'Save' : 'Add person')
