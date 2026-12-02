@@ -34,3 +34,5 @@ android/app/src/main/assets/www/
 *.keystore
 *.jks
 keystore.properties
+.tmp-*
+public/uploads/

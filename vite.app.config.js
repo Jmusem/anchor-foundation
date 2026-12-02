@@ -10,7 +10,7 @@ export default defineConfig({
   base: './',
   publicDir: false,
   plugins: [react()],
-  define: { __SITE_URL__: JSON.stringify('https://anchorfoundation.co.ke') },
+  define: { __SITE_URL__: JSON.stringify('https://anchorfoundation.co.ke'), __API_BASE__: JSON.stringify('https://anchorfoundation.co.ke') },
   server: { fs: { allow: [path('.')] } },
   build: { outDir: path('./android/app/src/main/assets/www'), emptyOutDir: true, target: 'es2019', assetsInlineLimit: 0 },
 })

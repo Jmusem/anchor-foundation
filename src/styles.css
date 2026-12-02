@@ -254,3 +254,10 @@ body:has(.appbar) .footer__legal { padding-bottom: calc(5.5rem + env(safe-area-i
 
 /* The app file is for Android: nothing offers it on iPhone or iPad */
 .ios .apk-only { display: none; }
+
+/* Event posters on the website */
+.agenda li:has(.agenda__poster) { grid-template-columns: auto 1fr auto; }
+.agenda__text { margin-top: .4rem; }
+.agenda__poster { display: block; width: 110px; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); grid-column: 3; grid-row: 1 / span 2; }
+.agenda__poster img { display: block; width: 100%; height: auto; }
+@media (max-width: 560px) { .agenda li:has(.agenda__poster) { grid-template-columns: auto 1fr; } .agenda__poster { grid-column: 1 / -1; grid-row: auto; width: 100%; max-width: 300px; } }

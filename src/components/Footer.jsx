@@ -1,8 +1,10 @@
 import { NAV, SITE, SOCIALS } from '../data'
 import { logo } from '../assets'
 import { SOCIAL_ICONS } from './Icons'
+import { useContent } from '../remote'
 
 export default function Footer() {
+  const { fixtures, merch } = useContent()
   return (
     <footer className="footer">
       <div className="container footer__grid">
@@ -12,7 +14,7 @@ export default function Footer() {
         </div>
         <nav aria-label="Footer">
           <h4>Explore</h4>
-          {NAV.map((n) => <a key={n.href} href={n.href}>{n.label}</a>)}
+          {NAV.filter((n) => (n.href !== '#matches' || fixtures.length) && (n.href !== '#merch' || merch.length)).map((n) => <a key={n.href} href={n.href}>{n.label}</a>)}
           <a href="#give">Give</a>
           <a href="#app">Android app</a>
         </nav>

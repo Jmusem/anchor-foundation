@@ -29,7 +29,7 @@ export default function Schema() {
       location: { '@type': 'Place', name: e.venue, address: { '@type': 'PostalAddress', addressCountry: 'KE' } },
       organizer: { '@id': `${SITE.url}/#org` },
       isAccessibleForFree: true,
-      image: `${SITE.url}/og-image.jpg`,
+      image: e.poster ? `${SITE.url}${e.poster}` : `${SITE.url}/og-image.jpg`,
       description: `${e.title} hosted by Anchor Foundation at ${e.venue}.`,
     })),
   ]

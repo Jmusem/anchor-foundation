@@ -2,10 +2,13 @@ import { useEffect, useState } from 'react'
 import { APP, NAV, SITE } from '../data'
 import { logo } from '../assets'
 import { useInstall, useScrollSpy } from '../hooks'
+import { useContent } from '../remote'
 import { Download, Heart, Menu, X } from './Icons'
 
 export default function Header({ onIosHint }) {
   const active = useScrollSpy()
+  const { fixtures, merch } = useContent()
+  const nav = NAV.filter((n) => (n.href !== '#matches' || fixtures.length) && (n.href !== '#merch' || merch.length))
   const { showIosHint } = useInstall()
   const [open, setOpen] = useState(false)
   const [solid, setSolid] = useState(false)
@@ -27,7 +30,7 @@ export default function Header({ onIosHint }) {
         </a>
 
         <nav id="menu" className={`nav ${open ? 'is-open' : ''}`} aria-label="Main">
-          {NAV.map((n) => (
+          {nav.map((n) => (
             <a key={n.href} href={n.href} className={active === n.href.slice(1) ? 'is-active' : ''} onClick={() => setOpen(false)}>{n.label}</a>
           ))}
         </nav>

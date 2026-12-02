@@ -1,5 +1,5 @@
 // Works out upcoming dates. All times are Kenya time (EAT, UTC+3, no daylight saving).
-import { EVENTS, MEET_URL } from './data'
+import { EVENTS, FIXTURES, MEET_URL, TEAM } from './data'
 
 const HOUR = 36e5
 const DAY = 864e5
@@ -28,10 +28,10 @@ const ANNUAL = [
 const dayKey = (ms) => local(ms).toISOString().slice(0, 10)
 const fmt = (ms) => local(ms).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
 
-// The next occurrence of each yearly event, merged with the confirmed details in data.js when we have them.
-export function upcomingEvents(now) {
+// The next occurrence of each yearly event, merged with the confirmed details the team has saved.
+export function upcomingEvents(now, events = EVENTS) {
   const year = local(now).getUTCFullYear()
-  const confirmed = EVENTS.map((e) => ({ title: e.title, venue: e.venue, time: e.time, start: Date.parse(e.start), end: Date.parse(e.end) }))
+  const confirmed = events.map((e) => ({ ...e, start: Date.parse(e.start), end: Date.parse(e.end) }))
   const list = confirmed.filter((e) => e.end > now)
   for (const a of ANNUAL) {
     for (const y of [year, year + 1]) {
@@ -46,8 +46,29 @@ export function upcomingEvents(now) {
   return list.sort((x, y) => x.start - y.start).map((e) => ({ ...e, date: fmt(e.start), live: now >= e.start && now < e.end }))
 }
 
-export const pastEvents = (now) =>
-  EVENTS.filter((e) => Date.parse(e.end) <= now).sort((a, b) => b.start.localeCompare(a.start))
+export const pastEvents = (now, events = EVENTS) =>
+  events
+    .map((e) => ({ ...e, start: Date.parse(e.start), end: Date.parse(e.end) }))
+    .filter((e) => e.end <= now)
+    .sort((a, b) => b.start - a.start)
+    .map((e) => ({ ...e, displayDate: fmt(e.start) }))
+
+// Match fixtures and results for the team. Newest result first, next match first.
+export function matchView(now, fixtures = FIXTURES) {
+  const list = fixtures.map((m) => ({ ...m, ms: Date.parse(m.start), when: fmt(Date.parse(m.start)), clock: local(Date.parse(m.start)).toLocaleTimeString('en-GB', { hour: 'numeric', minute: '2-digit', hour12: true, timeZone: 'UTC' }) }))
+  const results = list.filter((m) => m.status === 'played').sort((a, b) => b.ms - a.ms)
+  const upcoming = list.filter((m) => m.status !== 'played').sort((a, b) => a.ms - b.ms)
+  const ours = (m) => (m.home === TEAM ? 'home' : m.away === TEAM ? 'away' : null)
+  const outcome = (m) => {
+    const side = ours(m)
+    if (!side || m.status !== 'played') return null
+    const [us, them] = side === 'home' ? [m.homeScore, m.awayScore] : [m.awayScore, m.homeScore]
+    return us > them ? 'Won' : us < them ? 'Lost' : 'Draw'
+  }
+  const record = { won: 0, drawn: 0, lost: 0 }
+  for (const m of results) { const o = outcome(m); if (o === 'Won') record.won++; else if (o === 'Draw') record.drawn++; else if (o === 'Lost') record.lost++ }
+  return { results: results.map((m) => ({ ...m, outcome: outcome(m) })), upcoming, record, played: results.length }
+}
 
 export function countdown(target, now) {
   const d = Math.max(0, target - now)

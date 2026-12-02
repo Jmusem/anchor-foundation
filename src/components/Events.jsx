@@ -1,4 +1,5 @@
 import { MEET_URL } from '../data'
+import { pictureUrl, useContent } from '../remote'
 import { googleCalendarUrl, local, nextGathering, pastEvents, upcomingEvents } from '../schedule'
 import useNow from '../useNow'
 import { CalendarPlus, Clock, MapPin, Video } from './Icons'
@@ -8,8 +9,9 @@ const month = (ms) => local(ms).toLocaleDateString('en-GB', { month: 'short', ti
 
 export default function Events() {
   const now = useNow(30000)
-  const list = now === null ? [] : upcomingEvents(now)
-  const past = now === null ? [] : pastEvents(now).slice(0, 4)
+  const { events } = useContent()
+  const list = now === null ? [] : upcomingEvents(now, events)
+  const past = now === null ? [] : pastEvents(now, events).slice(0, 4)
   const g = now === null ? null : nextGathering(now)
 
   return (
@@ -40,7 +42,9 @@ export default function Events() {
                   <h3>{e.title}</h3>
                   <p><Clock size={14} aria-hidden /> {e.date} · {e.time}</p>
                   <p><MapPin size={14} aria-hidden /> {e.venue}</p>
+                  {e.description && <p className="agenda__text">{e.description}</p>}
                 </div>
+                {e.poster && <a className="agenda__poster" href={pictureUrl(e.poster)} target="_blank" rel="noopener noreferrer"><img src={pictureUrl(e.poster)} alt={`Poster: ${e.title}`} loading="lazy" /></a>}
                 <a className="icon-btn" href={googleCalendarUrl(e)} target="_blank" rel="noopener noreferrer" aria-label={`Add ${e.title} to calendar`}><CalendarPlus size={18} aria-hidden /></a>
               </li>
             ))}

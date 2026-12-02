@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#040a1f">
+<title>Anchor Foundation – Team updates</title>
+<link rel="icon" href="/favicon.ico">
+<style>
+:root{--bg:#040a1f;--card:#0b1740;--card2:#101f52;--line:rgba(130,165,255,.22);--text:#eaf0ff;--muted:#a8b6dc;--blue:#3d7bff;--red:#ff2f45;--green:#2fd38a;--cyan:#46d9ff}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:radial-gradient(900px 500px at 80% -10%,rgba(61,123,255,.25),transparent),var(--bg);color:var(--text);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100dvh;padding-bottom:env(safe-area-inset-bottom)}
+header.top{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(4,10,31,.92);backdrop-filter:blur(10px);z-index:5}
+header.top img{width:40px;height:40px;border-radius:10px}
+header.top h1{font-size:17px;margin:0;flex:1}
+.userbar{display:flex;align-items:center;gap:8px;max-width:760px;margin:0 auto;padding:10px 16px 0}
+.userbar span{flex:1;min-width:0;font-weight:700;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.userbar .btn{min-height:38px;padding:0 12px;font-size:14px}
+header.top small{display:block;color:var(--muted);font-weight:400;font-size:12px}
+main{max-width:760px;margin:0 auto;padding:16px}
+.tabs{display:flex;gap:8px;margin-bottom:16px}
+.tabs button{flex:1;min-height:46px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--muted);font:inherit;font-weight:700;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
+.card h2{margin:0 0 4px;font-size:17px}
+.muted{color:var(--muted);font-size:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--text);font:inherit;font-weight:700;cursor:pointer}
+.btn.blue{background:var(--blue);border-color:var(--blue)}
+.btn.red{background:var(--red);border-color:var(--red)}
+.btn.danger{color:#ff8b98}
+.btn.big{width:100%;min-height:52px;font-size:17px}
+.btn:disabled{opacity:.55}
+label{display:block;font-weight:700;font-size:14px;margin:14px 0 6px}
+input,select,textarea{width:100%;min-height:46px;border-radius:12px;border:1px solid var(--line);background:#07123a;color:var(--text);font:inherit;padding:10px 12px}
+textarea{min-height:90px;resize:vertical}
+input[type=checkbox],input[type=radio]{width:22px;min-height:22px;height:22px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.check{display:flex;gap:10px;align-items:center;font-weight:600;margin:14px 0 0}
+.check input{flex:none}
+.score{display:flex;align-items:center;gap:10px;font-size:15px}
+.score input{width:70px;text-align:center;font-size:20px;font-weight:800}
+.match{display:flex;align-items:center;gap:12px}
+.match .res{font-size:22px;font-weight:800;min-width:64px;text-align:center}
+.match .teams{flex:1;min-width:0}
+.pill{display:inline-block;border-radius:99px;padding:2px 10px;font-size:12px;font-weight:800;background:rgba(61,123,255,.2);color:#9cc0ff}
+.pill.played{background:rgba(47,211,138,.18);color:var(--green)}
+.pill.postponed{background:rgba(255,47,69,.18);color:#ff8b98}
+.poster{width:100%;max-width:260px;border-radius:12px;margin-top:8px;display:block}
+.thumb{width:64px;height:64px;border-radius:12px;object-fit:cover;flex:none}
+dialog{border:1px solid var(--line);border-radius:20px;background:#08123a;color:var(--text);padding:18px;width:min(560px,calc(100vw - 24px));max-height:92dvh;overflow:auto}
+dialog::backdrop{background:rgba(0,0,0,.65)}
+dialog h2{margin:0 0 4px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#12307a;border:1px solid var(--line);padding:12px 18px;border-radius:14px;font-weight:700;z-index:20;max-width:92vw}
+.toast.bad{background:#7a1226}
+.empty{text-align:center;padding:28px 12px;color:var(--muted)}
+.hide{display:none!important}
+.help{background:rgba(70,217,255,.08);border:1px solid rgba(70,217,255,.25);border-radius:14px;padding:12px 14px;margin-bottom:14px;font-size:14px;color:#cfeeff}
+</style>
+</head>
+<body>
+<header class="top">
+  <img src="/icon-192.png" alt="">
+  <h1>Team updates<small>Anchor Foundation</small></h1>
+</header>
+<div class="userbar hide" id="bar"><span id="who"></span><button class="btn" id="acct">My account</button><button class="btn" id="out">Sign out</button></div>
+<main id="app"></main>
+<dialog id="dlg"></dialog>
+<div id="toast" class="toast hide" role="status"></div>
+
+<script>
+const API = '/api/updates.php'
+const $ = (s, r = document) => r.querySelector(s)
+const el = (html) => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild }
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
+const token = { get: () => { try { return sessionStorage.getItem('anchor.admin') } catch { return null } }, set: (v) => { try { v ? sessionStorage.setItem('anchor.admin', v) : sessionStorage.removeItem('anchor.admin') } catch {} } }
+let state = { events: [], fixtures: [], merch: [] }
+let tab = 'matches'
+let me = null
+let team = []
+
+function toast(text, bad) {
+  const t = $('#toast'); t.textContent = text; t.className = 'toast' + (bad ? ' bad' : '')
+  clearTimeout(toast.id); toast.id = setTimeout(() => t.classList.add('hide'), 3500)
+}
+async function call(body, headers = {}) {
+  const res = await fetch(API, { method: 'POST', headers: { ...(token.get() ? { 'X-Admin-Token': token.get() } : {}), ...headers }, body })
+  const data = await res.json().catch(() => ({}))
+  if (res.status === 401) { token.set(null); show(); throw new Error('Please sign in again.') }
+  if (!res.ok) throw new Error(data.error || 'Something went wrong. Please try again.')
+  return data
+}
+const latest = () => fetch(API, { cache: 'no-store' }).then((r) => r.json())
+
+/** Change one thing safely: fetch the newest content first so two people's edits do not overwrite each other. */
+async function change(fn) {
+  const now = await latest()
+  const next = { events: now.events || [], fixtures: now.fixtures || [], merch: now.merch || [] }
+  fn(next)
+  state = await call(JSON.stringify({ action: 'save', ...next }))
+}
+
+/* ---------- sign in / first-time setup ---------- */
+async function show() {
+  const on = !!token.get()
+  $('#bar').classList.toggle('hide', !on)
+  if (!on) { me = null; return signIn() }
+  try { me = (await call(JSON.stringify({ action: 'me' }))).user; state = await latest() } catch (e) { if (!token.get()) return; toast('No connection', true) }
+  $('#who').textContent = me ? `${me.name} · ${me.role === 'admin' ? 'Admin' : 'Editor'}` : ''
+  draw()
+}
+async function signIn() {
+  const { configured } = await fetch(API + '?status=1', { cache: 'no-store' }).then((r) => r.json()).catch(() => ({ configured: true }))
+  const app = $('#app')
+  app.innerHTML = ''
+  const form = el(`<form class="card" autocomplete="on">
+    <h2>${configured ? 'Sign in' : 'First time: create the admin account'}</h2>
+    <p class="muted">${configured ? 'Sign in with your own username and password to update matches, events and merchandise.' : 'Enter the setup code you were given, then create the first account. This person will be the Admin and can add everyone else.'}</p>
+    ${configured ? '' : '<label for="code">Setup code</label><input id="code" autocomplete="off" autocapitalize="characters" required placeholder="XXXX-XXXX-XXXX-XXXX"><label for="nm">Your name</label><input id="nm" autocomplete="name" required>'}
+    <label for="un">Username</label><input id="un" autocomplete="username" autocapitalize="none" required placeholder="${configured ? '' : 'e.g. dennis'}">
+    <label for="pw">${configured ? 'Password' : 'Password (at least 8 characters)'}</label>
+    <input id="pw" type="password" required minlength="${configured ? 1 : 8}" autocomplete="${configured ? 'current-password' : 'new-password'}">
+    <p class="hide muted" id="err" style="color:#ff8b98;font-weight:700"></p>
+    <button class="btn blue big" style="margin-top:16px">${configured ? 'Sign in' : 'Create account'}</button></form>`)
+  form.onsubmit = async (e) => {
+    e.preventDefault()
+    const btn = $('button', form); btn.disabled = true
+    try {
+      const body = configured ? { action: 'login', username: $('#un').value, password: $('#pw').value }
+        : { action: 'setup', code: $('#code').value, name: $('#nm').value, username: $('#un').value, password: $('#pw').value }
+      const r = await call(JSON.stringify(body)); token.set(r.token); show()
+    } catch (err) { const m = $('#err'); m.textContent = err.message; m.classList.remove('hide'); btn.disabled = false }
+  }
+  app.append(form)
+}
+$('#out').onclick = () => { token.set(null); show() }
+$('#acct').onclick = () => accountForm()
+
+/* ---------- helpers ---------- */
+const eat = (iso) => iso ? iso.slice(0, 16) : ''           // stored in Kenya time: 2026-12-24T09:00
+const day = (iso) => new Date(iso.slice(0, 10) + 'T12:00:00Z').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
+const clock = (iso) => { const [h, m] = iso.slice(11, 16).split(':').map(Number); return `${((h + 11) % 12) + 1}:${String(m).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}` }
+const newId = (p) => p + '-' + Math.random().toString(36).slice(2, 8)
+
+async function pickPicture(input, onUrl) {
+  const f = input.files[0]; if (!f) return
+  const fd = new FormData(); fd.append('image', f)
+  try { const r = await call(fd); onUrl(r.url) } catch (e) { toast(e.message, true) }
+}
+function ask(html, onSave, saveLabel = 'Save') {
+  const d = $('#dlg'); d.oninput = null; d.innerHTML = html + `<div class="row" style="margin-top:20px"><button class="btn blue" id="ok" style="flex:1">${saveLabel}</button><button class="btn" id="no" type="button">Cancel</button></div>`
+  d.showModal()
+  $('#no', d).onclick = () => d.close()
+  $('#ok', d).onclick = async (e) => {
+    const b = e.currentTarget; b.disabled = true
+    try { await onSave(d); d.close(); draw(); toast('Saved. It is now live on the website and app.') } catch (err) { toast(err.message, true) } finally { b.disabled = false }
+  }
+  return d
+}
+function sure(text, fn) {
+  const d = $('#dlg'); d.innerHTML = `<h2>${esc(text)}</h2><div class="row" style="margin-top:20px"><button class="btn red" id="ok" style="flex:1">Yes, delete</button><button class="btn" id="no">Keep it</button></div>`
+  d.showModal(); $('#no', d).onclick = () => d.close()
+  $('#ok', d).onclick = async () => { try { await fn(); d.close(); draw(); toast('Deleted.') } catch (e) { toast(e.message, true) } }
+}
+
+/* ---------- drawing ---------- */
+function draw() {
+  const app = $('#app'); app.innerHTML = ''
+  const tabs = el(`<div class="tabs" role="tablist">${[['matches', 'Matches'], ['events', 'Events'], ['merch', 'Merchandise'], ...(me?.role === 'admin' ? [['team', 'Team']] : [])].map(([id, l]) => `<button role="tab" data-t="${id}" aria-selected="${tab === id}">${l}</button>`).join('')}</div>`)
+  tabs.onclick = (e) => { const t = e.target.closest('[data-t]'); if (t) { tab = t.dataset.t; draw() } }
+  app.append(tabs, ({ matches: drawMatches, events: drawEvents, merch: drawMerch, team: drawTeam })[tab]())
+}
+
+/* matches */
+function drawMatches() {
+  const box = el('<div></div>')
+  box.append(el('<div class="help">Add a match before it is played, then tap <b>Enter result</b> after the game. The website and app update straight away.</div>'))
+  const add = el('<button class="btn blue big" style="margin-bottom:14px">+ Add a match</button>'); add.onclick = () => matchForm(); box.append(add)
+  const list = [...state.fixtures].sort((a, b) => b.start.localeCompare(a.start))
+  if (!list.length) box.append(el('<div class="empty">No matches yet.</div>'))
+  for (const m of list) {
+    const played = m.status === 'played'
+    const c = el(`<div class="card"><div class="match"><div class="teams"><span class="pill ${m.status}">${played ? 'Full time' : m.status === 'postponed' ? 'Postponed' : 'Upcoming'}</span>
+      <h2 style="margin-top:6px">${esc(m.home)} vs ${esc(m.away)}</h2>
+      <div class="muted">${esc(day(m.start))} · ${esc(clock(m.start))}${m.venue ? ' · ' + esc(m.venue) : ''}</div>
+      ${m.competition ? `<div class="muted">${esc(m.competition)}</div>` : ''}</div>
+      <div class="res">${played ? `${m.homeScore} – ${m.awayScore}` : ''}</div></div>
+      <div class="row" style="margin-top:12px">${played ? '' : '<button class="btn blue" data-a="result">Enter result</button>'}<button class="btn" data-a="edit">Edit</button><button class="btn danger" data-a="del">Delete</button></div></div>`)
+    c.onclick = (e) => {
+      const a = e.target.dataset.a; if (!a) return
+      if (a === 'del') sure(`Delete ${m.home} vs ${m.away}?`, () => change((s) => { s.fixtures = s.fixtures.filter((x) => x.id !== m.id) }))
+      else matchForm(m, a === 'result')
+    }
+    box.append(c)
+  }
+  return box
+}
+function matchForm(m, result = false) {
+  const x = m || { id: newId('match'), competition: state.fixtures[0]?.competition || 'Kirinyaga South Super League', start: '', home: 'Anchor FC', away: '', venue: '', status: 'upcoming', homeScore: null, awayScore: null }
+  if (result) x.status = 'played'
+  const comps = [...new Set(state.fixtures.map((f) => f.competition).filter(Boolean))]
+  const d = ask(`<h2>${m ? (result ? 'Enter the result' : 'Edit match') : 'Add a match'}</h2>
+    <label for="f-comp">Competition</label><input id="f-comp" list="comps" value="${esc(x.competition)}"><datalist id="comps">${comps.map((c) => `<option value="${esc(c)}">`).join('')}</datalist>
+    <div class="two"><div><label for="f-date">Date</label><input id="f-date" type="date" value="${esc(eat(x.start).slice(0, 10))}" required></div>
+    <div><label for="f-time">Kick-off</label><input id="f-time" type="time" value="${esc(eat(x.start).slice(11) || '08:00')}" required></div></div>
+    <div class="two"><div><label for="f-home">Home team</label><input id="f-home" value="${esc(x.home)}" required></div><div><label for="f-away">Away team</label><input id="f-away" value="${esc(x.away)}" required></div></div>
+    <label for="f-venue">Venue (optional)</label><input id="f-venue" value="${esc(x.venue)}">
+    <label for="f-status">Status</label><select id="f-status"><option value="upcoming">Not played yet</option><option value="played">Played – enter the score</option><option value="postponed">Postponed</option></select>
+    <div id="f-scores" class="score" style="margin-top:14px"><span id="f-hl"></span><input id="f-hs" type="number" min="0" max="99" inputmode="numeric" value="${x.homeScore ?? ''}"> – <input id="f-as" type="number" min="0" max="99" inputmode="numeric" value="${x.awayScore ?? ''}"><span id="f-al"></span></div>`,
+  async (dlg) => {
+    const g = (id) => $(id, dlg).value.trim()
+    if (!g('#f-date') || !g('#f-home') || !g('#f-away')) throw new Error('Please fill in the date and both teams.')
+    const status = g('#f-status')
+    if (status === 'played' && (g('#f-hs') === '' || g('#f-as') === '')) throw new Error('Enter both scores.')
+    const rec = { ...x, competition: g('#f-comp'), start: `${g('#f-date')}T${g('#f-time') || '08:00'}`, home: g('#f-home'), away: g('#f-away'), venue: g('#f-venue'), status,
+      homeScore: status === 'played' ? Number(g('#f-hs')) : null, awayScore: status === 'played' ? Number(g('#f-as')) : null }
+    await change((s) => { const i = s.fixtures.findIndex((f) => f.id === rec.id); i >= 0 ? (s.fixtures[i] = rec) : s.fixtures.push(rec) })
+  }, m ? 'Save' : 'Add match')
+  const sync = () => { $('#f-scores', d).classList.toggle('hide', $('#f-status', d).value !== 'played'); $('#f-hl', d).textContent = $('#f-home', d).value || 'Home'; $('#f-al', d).textContent = $('#f-away', d).value || 'Away' }
+  $('#f-status', d).value = x.status; d.oninput = sync; sync()
+}
+
+/* events */
+function drawEvents() {
+  const box = el('<div></div>')
+  box.append(el('<div class="help">Events show on the website and in the app. Add a poster picture if you have one.</div>'))
+  const add = el('<button class="btn blue big" style="margin-bottom:14px">+ Add an event</button>'); add.onclick = () => eventForm(); box.append(add)
+  const list = [...state.events].sort((a, b) => b.start.localeCompare(a.start))
+  if (!list.length) box.append(el('<div class="empty">No events yet.</div>'))
+  for (const e of list) {
+    const c = el(`<div class="card"><h2>${esc(e.title)}</h2><div class="muted">${esc(day(e.start))} · ${esc(e.time || '')}</div><div class="muted">${esc(e.venue || '')}</div>
+      ${e.poster ? `<img class="poster" src="${esc(e.poster)}" alt="">` : ''}<div class="row" style="margin-top:12px"><button class="btn" data-a="edit">Edit</button><button class="btn danger" data-a="del">Delete</button></div></div>`)
+    c.onclick = (ev) => { const a = ev.target.dataset.a; if (a === 'del') sure(`Delete “${e.title}”?`, () => change((s) => { s.events = s.events.filter((x) => x.id !== e.id) })); else if (a) eventForm(e) }
+    box.append(c)
+  }
+  return box
+}
+function eventForm(e) {
+  const x = e || { id: newId('event'), title: '', start: '', end: '', venue: '', time: '', description: '', poster: '', allDay: false }
+  let poster = x.poster
+  const d = ask(`<h2>${e ? 'Edit event' : 'Add an event'}</h2>
+    <label for="e-title">Name of the event</label><input id="e-title" value="${esc(x.title)}" required>
+    <label for="e-date">Date</label><input id="e-date" type="date" value="${esc(eat(x.start).slice(0, 10))}" required>
+    <label class="check"><input type="checkbox" id="e-tbc" ${x.allDay ? 'checked' : ''}> Time not decided yet</label>
+    <div class="two" id="e-times"><div><label for="e-from">Starts</label><input id="e-from" type="time" value="${x.allDay ? '' : esc(eat(x.start).slice(11))}"></div><div><label for="e-to">Ends</label><input id="e-to" type="time" value="${x.allDay ? '' : esc(eat(x.end).slice(11))}"></div></div>
+    <label for="e-venue">Venue</label><input id="e-venue" value="${esc(x.venue)}" placeholder="e.g. GCC Church, Thiba">
+    <label for="e-desc">Details (optional)</label><textarea id="e-desc" maxlength="600">${esc(x.description)}</textarea>
+    <label for="e-pic">Poster picture (optional)</label><input id="e-pic" type="file" accept="image/*"><div id="e-prev"></div>`,
+  async (dlg) => {
+    const g = (id) => $(id, dlg).value.trim()
+    if (!g('#e-title') || !g('#e-date')) throw new Error('Please enter the name and the date.')
+    const tbc = $('#e-tbc', dlg).checked, from = g('#e-from'), to = g('#e-to'), date = g('#e-date')
+    const t12 = (hm) => clock(`${date}T${hm}`)
+    const rec = { ...x, title: g('#e-title'), venue: g('#e-venue') || 'Venue to be announced', description: g('#e-desc'), poster, allDay: tbc || !from,
+      start: `${date}T${tbc || !from ? '00:00' : from}`, end: `${date}T${tbc || !from ? '23:59' : to || from}`,
+      time: tbc || !from ? 'Time to be announced' : to ? `${t12(from)} – ${t12(to)}` : t12(from) }
+    await change((s) => { const i = s.events.findIndex((v) => v.id === rec.id); i >= 0 ? (s.events[i] = rec) : s.events.push(rec) })
+  }, e ? 'Save' : 'Add event')
+  const prev = () => { $('#e-prev', d).innerHTML = poster ? `<img class="poster" src="${esc(poster)}" alt="Poster preview">` : '' }
+  const times = () => $('#e-times', d).classList.toggle('hide', $('#e-tbc', d).checked)
+  $('#e-pic', d).onchange = (ev) => pickPicture(ev.target, (url) => { poster = url; prev() })
+  $('#e-tbc', d).onchange = times; prev(); times()
+}
+
+/* merchandise */
+function drawMerch() {
+  const box = el('<div></div>')
+  box.append(el('<div class="help">Items added here appear in a Merchandise section on the website and app, with an order button on WhatsApp.</div>'))
+  const add = el('<button class="btn blue big" style="margin-bottom:14px">+ Add an item</button>'); add.onclick = () => merchForm(); box.append(add)
+  if (!state.merch.length) box.append(el('<div class="empty">No merchandise yet. Nothing is shown on the website until you add an item.</div>'))
+  for (const m of state.merch) {
+    const c = el(`<div class="card"><div class="row" style="flex-wrap:nowrap">${m.photo ? `<img class="thumb" src="${esc(m.photo)}" alt="">` : ''}<div style="flex:1;min-width:0"><h2>${esc(m.name)}</h2><div class="muted">${esc(m.price)}${m.available ? '' : ' · Sold out'}</div></div></div>
+      <div class="row" style="margin-top:12px"><button class="btn" data-a="edit">Edit</button><button class="btn danger" data-a="del">Delete</button></div></div>`)
+    c.onclick = (ev) => { const a = ev.target.dataset.a; if (a === 'del') sure(`Delete ${m.name}?`, () => change((s) => { s.merch = s.merch.filter((x) => x.id !== m.id) })); else if (a) merchForm(m) }
+    box.append(c)
+  }
+  return box
+}
+function merchForm(m) {
+  const x = m || { id: newId('item'), name: '', price: '', description: '', photo: '', available: true }
+  let photo = x.photo
+  const d = ask(`<h2>${m ? 'Edit item' : 'Add an item'}</h2>
+    <label for="m-name">Item name</label><input id="m-name" value="${esc(x.name)}" placeholder="e.g. Anchor T-shirt" required>
+    <label for="m-price">Price</label><input id="m-price" value="${esc(x.price)}" placeholder="e.g. KSh 1,200">
+    <label for="m-desc">Details (optional)</label><textarea id="m-desc" maxlength="300">${esc(x.description)}</textarea>
+    <label class="check"><input type="checkbox" id="m-av" ${x.available ? 'checked' : ''}> Available now</label>
+    <label for="m-pic">Photo</label><input id="m-pic" type="file" accept="image/*"><div id="m-prev"></div>`,
+  async (dlg) => {
+    const g = (id) => $(id, dlg).value.trim()
+    if (!g('#m-name')) throw new Error('Please enter the item name.')
+    const rec = { ...x, name: g('#m-name'), price: g('#m-price'), description: g('#m-desc'), photo, available: $('#m-av', dlg).checked }
+    await change((s) => { const i = s.merch.findIndex((v) => v.id === rec.id); i >= 0 ? (s.merch[i] = rec) : s.merch.push(rec) })
+  }, m ? 'Save' : 'Add item')
+  const prev = () => { $('#m-prev', d).innerHTML = photo ? `<img class="poster" src="${esc(photo)}" alt="Photo preview">` : '' }
+  $('#m-pic', d).onchange = (ev) => pickPicture(ev.target, (url) => { photo = url; prev() }); prev()
+}
+
+/* team (admin only) and my account */
+function drawTeam() {
+  const box = el('<div><div class="help">Everyone signs in with their own username and password. <b>Editors</b> can update matches, events and merchandise. <b>Admins</b> can also add and remove people.</div></div>')
+  const add = el('<button class="btn blue big" style="margin-bottom:14px">+ Add a person</button>'); add.onclick = () => personForm(); box.append(add)
+  const loading = el('<div class="empty">Loading…</div>'); box.append(loading)
+  call(JSON.stringify({ action: 'user_list' })).then((r) => { team = r.users; loading.remove(); list() }).catch((e) => { loading.textContent = e.message })
+  const list = () => {
+    for (const u of team) {
+      const c = el(`<div class="card"><h2>${esc(u.name)}${u.id === me.id ? ' <span class="pill">You</span>' : ''}</h2><div class="muted">@${esc(u.username)} · ${u.role === 'admin' ? 'Admin' : 'Editor'}</div>
+        <div class="row" style="margin-top:12px"><button class="btn" data-a="edit">Change</button>${u.id === me.id ? '' : '<button class="btn danger" data-a="del">Remove</button>'}</div></div>`)
+      c.onclick = (ev) => { const a = ev.target.dataset.a; if (a === 'del') sure(`Remove ${u.name}? They will not be able to sign in again.`, async () => { team = (await call(JSON.stringify({ action: 'user_delete', id: u.id }))).users }); else if (a) personForm(u) }
+      box.append(c)
+    }
+  }
+  return box
+}
+function personForm(u) {
+  const isMe = u && u.id === me.id
+  const d = ask(`<h2>${u ? 'Change ' + esc(u.name) : 'Add a person'}</h2>
+    <label for="p-name">Name</label><input id="p-name" value="${esc(u?.name || '')}" required>
+    ${u ? `<div class="muted" style="margin-top:8px">Username: @${esc(u.username)}</div>` : '<label for="p-user">Username</label><input id="p-user" autocapitalize="none" placeholder="e.g. grace" required>'}
+    <label for="p-role">Can do</label><select id="p-role"><option value="editor">Editor: update matches, events and merchandise</option><option value="admin">Admin: everything, and add or remove people</option></select>
+    <label for="p-pw">${u ? 'New password (leave empty to keep the old one)' : 'Starting password (at least 8 characters)'}</label><input id="p-pw" type="text" autocomplete="off" ${u ? '' : 'required'} placeholder="${u ? '' : 'Tell them this password; they can change it later'}">`,
+  async (dlg) => {
+    const g = (id) => $(id, dlg).value.trim()
+    const body = u ? { action: 'user_update', id: u.id, name: g('#p-name'), role: g('#p-role'), password: $('#p-pw', dlg).value }
+      : { action: 'user_add', name: g('#p-name'), username: g('#p-user'), role: g('#p-role'), password: $('#p-pw', dlg).value }
+    team = (await call(JSON.stringify(body))).users
+    if (isMe) { me = team.find((x) => x.id === me.id) || me; if (me.role !== 'admin') tab = 'matches'; $('#who').textContent = `${me.name} · ${me.role === 'admin' ? 'Admin' : 'Editor'}` }
+  }, u ? 'Save' : 'Add person')
+  $('#p-role', d).value = u?.role || 'editor'
+}
+function accountForm() {
+  ask(`<h2>My account</h2><p class="muted">${esc(me.name)} · @${esc(me.username)}</p>
+    <label for="a-cur">Current password</label><input id="a-cur" type="password" autocomplete="current-password" required>
+    <label for="a-new">New password (at least 8 characters)</label><input id="a-new" type="password" autocomplete="new-password" required minlength="8">`,
+  async (dlg) => { await call(JSON.stringify({ action: 'password', current: $('#a-cur', dlg).value, password: $('#a-new', dlg).value })) }, 'Change password')
+}
+
+show()
+</script>
+</body>
+</html>

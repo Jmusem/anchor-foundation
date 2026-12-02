@@ -1,6 +1,6 @@
 import { CEO, DEPARTMENTS, MISSION, SITE, SOCIALS, VALUES, VISION } from '../../data'
 import { logo, photo } from '../../assets'
-import { ICONS, SOCIAL_ICONS, Users, Heart, Info, Mail, Phone, MessageCircle, Globe, Share2, UserPlus } from '../../components/Icons'
+import { ICONS, SOCIAL_ICONS, Users, Heart, Info, Mail, Phone, MessageCircle, Globe, Share2, UserPlus, Shirt } from '../../components/Icons'
 import { open, share, whatsapp } from '../native'
 import { Row, TopBar, go } from '../ui'
 
@@ -54,6 +54,7 @@ export default function More() {
       <div className="stack">
         <Row icon={Users} title="Departments" note="Our seven departments and their heads" onClick={() => go('departments')} />
         <Row icon={Info} title="About us" note="Mission, vision and values" onClick={() => go('about')} />
+        <Row icon={Shirt} title="Merchandise" note="Wear the Anchor" onClick={() => go('merch')} />
         <Row icon={Heart} title="Give" note={`M-Pesa till ${SITE.till}`} onClick={() => go('give')} />
       </div>
       <h3 className="title">Contact</h3>

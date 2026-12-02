@@ -23,6 +23,8 @@ export const NAV = [
   { href: '#programs', label: 'Programs' },
   { href: '#departments', label: 'Departments' },
   { href: '#events', label: 'Events' },
+  { href: '#matches', label: 'Matches' },
+  { href: '#merch', label: 'Merch' },
   { href: '#gallery', label: 'Gallery' },
   { href: '#contact', label: 'Contact' },
 ]
@@ -37,7 +39,7 @@ export const CEO = {
 }
 
 // The Android app offered on the website. Update when you publish a new APK in public/downloads.
-export const APP = { url: '/downloads/anchor-foundation.apk', version: '1.0.0', size: '13 MB' }
+export const APP = { url: '/downloads/anchor-foundation.apk', version: '1.1.0', size: '13 MB' }
 
 export const DEPARTMENTS = [
   { icon: 'church', title: 'Religion', text: 'Places of faith, spiritual growth and moral guidance.', head: 'Dennis Karani' },
@@ -145,11 +147,10 @@ export const GALLERY = [
   { id: 'posters', label: 'Posters', photos: ['programs/events/sports', 'programs/sports/football1', sport(5), sport(7), sport(6), 'programs/worship/a7', 'medical1', 'signlanguage1', 'anchor_12'] },
 ]
 
-// 24-hour local (Kenya, EAT = UTC+3) start times.
-export const EVENTS = [
-  { start: '2026-04-24T21:00:00+03:00', end: '2026-04-25T04:00:00+03:00', displayDate: '24 Apr 2026', title: 'Gathering of Anchors – Worship Night', venue: 'GPF Thiba', time: '9:00 PM – 4:00 AM' },
-  { start: '2026-06-01T09:00:00+03:00', end: '2026-06-01T17:00:00+03:00', displayDate: '1 Jun 2026', title: 'Environmental Day', venue: 'Community Outreach', time: 'All day' },
-  { start: '2026-08-09T10:00:00+03:00', end: '2026-08-09T15:00:00+03:00', displayDate: '9 Aug 2026', title: 'Children’s Home Outreach', venue: 'Nyeri Town', time: '10:00 AM – 3:00 PM' },
-  { start: '2026-10-10T08:00:00+03:00', end: '2026-10-10T14:00:00+03:00', displayDate: '10 Oct 2026', title: 'Anchor Ride Day', venue: 'Ngurubani', time: '8:00 AM – 2:00 PM' },
-  { start: '2026-12-13T09:00:00+03:00', end: '2026-12-13T13:00:00+03:00', displayDate: '13 Dec 2026', title: 'Anchor Thanksgiving Day', venue: 'UPC Church, Thiba', time: '9:00 AM – 1:00 PM' },
-]
+// Events, match fixtures and merchandise. public/api/seed.json is the starting copy; once the team saves
+// something in /admin/ the live version (public/api/updates.php) replaces it on the website and in the app.
+import seed from '../public/api/seed.json'
+export const EVENTS = seed.events
+export const FIXTURES = seed.fixtures
+export const MERCH = seed.merch
+export const TEAM = 'Anchor FC'

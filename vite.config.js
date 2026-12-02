@@ -14,6 +14,6 @@ export default defineConfig({
       transformIndexHtml: (html) => html.replaceAll('__SITE_URL__', SITE_URL),
     },
   ],
-  define: { __SITE_URL__: JSON.stringify(SITE_URL) },
+  define: { __SITE_URL__: JSON.stringify(SITE_URL), __API_BASE__: JSON.stringify('') },
   build: { target: 'es2020', cssCodeSplit: false },
 })

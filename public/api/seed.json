@@ -1,0 +1,85 @@
+{
+  "updated": "2026-12-02T07:00:00+03:00",
+  "events": [
+    {
+      "id": "worship-night-2026",
+      "title": "Gathering of Anchors – Worship Night",
+      "start": "2026-04-24T21:00:00+03:00",
+      "end": "2026-04-25T04:00:00+03:00",
+      "venue": "GPF Thiba",
+      "time": "9:00 PM – 4:00 AM",
+      "description": "",
+      "poster": "",
+      "allDay": false
+    },
+    {
+      "id": "environmental-day-2026",
+      "title": "Environmental Day",
+      "start": "2026-06-01T09:00:00+03:00",
+      "end": "2026-06-01T17:00:00+03:00",
+      "venue": "Community Outreach",
+      "time": "All day",
+      "description": "",
+      "poster": "",
+      "allDay": false
+    },
+    {
+      "id": "childrens-home-2026",
+      "title": "Children’s Home Outreach",
+      "start": "2026-08-09T10:00:00+03:00",
+      "end": "2026-08-09T15:00:00+03:00",
+      "venue": "Nyeri Town",
+      "time": "10:00 AM – 3:00 PM",
+      "description": "",
+      "poster": "",
+      "allDay": false
+    },
+    {
+      "id": "ride-day-2026",
+      "title": "Anchor Ride Day",
+      "start": "2026-10-10T08:00:00+03:00",
+      "end": "2026-10-10T14:00:00+03:00",
+      "venue": "Ngurubani",
+      "time": "8:00 AM – 2:00 PM",
+      "description": "",
+      "poster": "",
+      "allDay": false
+    },
+    {
+      "id": "thanksgiving-2026",
+      "title": "Anchor Thanksgiving Day",
+      "start": "2026-12-13T09:00:00+03:00",
+      "end": "2026-12-13T13:00:00+03:00",
+      "venue": "GCC Church, Thiba",
+      "time": "9:00 AM – 1:00 PM",
+      "description": "",
+      "poster": "",
+      "allDay": false
+    },
+    {
+      "id": "festival-24-dec-2026",
+      "title": "Elderly & People with Disabilities (PWD) Festival",
+      "start": "2026-12-24T00:00:00+03:00",
+      "end": "2026-12-24T23:59:00+03:00",
+      "venue": "Venue to be announced",
+      "time": "Time to be announced",
+      "description": "A Christmas festival for the elderly and people with disabilities. To support, use Till 4455474. If you know an elderly or disabled person, call 0741973192.",
+      "poster": "/events/festival-24-dec.webp",
+      "allDay": true
+    }
+  ],
+  "fixtures": [
+    {
+      "id": "ksl-1",
+      "competition": "Kirinyaga South Super League",
+      "start": "2026-11-29T08:00:00+03:00",
+      "home": "Anchor FC",
+      "away": "Nyangati",
+      "venue": "",
+      "status": "played",
+      "homeScore": 0,
+      "awayScore": 2
+    }
+  ],
+  "merch": []
+}
