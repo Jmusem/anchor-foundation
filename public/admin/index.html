@@ -95,14 +95,15 @@ async function call(body, headers = {}) {
   if (!res.ok) throw new Error(data.error || 'Something went wrong. Please try again.')
   return data
 }
-const latest = () => fetch(API, { cache: 'no-store' }).then((r) => r.json())
+const fill = (d) => ({ events: [], fixtures: [], merch: [], articles: [], quotes: [], ...d })
+const latest = () => fetch(API, { cache: 'no-store' }).then((r) => r.json()).then(fill)
 
 /** Change one thing safely: fetch the newest content first so two people's edits do not overwrite each other. */
 async function change(fn) {
   const now = await latest()
   const next = { events: now.events || [], fixtures: now.fixtures || [], merch: now.merch || [], articles: now.articles || [], quotes: now.quotes || [] }
   fn(next)
-  state = await call(JSON.stringify({ action: 'save', ...next }))
+  state = fill(await call(JSON.stringify({ action: 'save', ...next })))
 }
 
 /* ---------- sign in / first-time setup ---------- */
