@@ -79,7 +79,7 @@ const $ = (s, r = document) => r.querySelector(s)
 const el = (html) => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild }
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
 const token = { get: () => { try { return sessionStorage.getItem('anchor.admin') } catch { return null } }, set: (v) => { try { v ? sessionStorage.setItem('anchor.admin', v) : sessionStorage.removeItem('anchor.admin') } catch {} } }
-let state = { events: [], fixtures: [], merch: [] }
+let state = { events: [], fixtures: [], merch: [], articles: [], quotes: [] }
 let tab = 'matches'
 let me = null
 let team = []
@@ -100,7 +100,7 @@ const latest = () => fetch(API, { cache: 'no-store' }).then((r) => r.json())
 /** Change one thing safely: fetch the newest content first so two people's edits do not overwrite each other. */
 async function change(fn) {
   const now = await latest()
-  const next = { events: now.events || [], fixtures: now.fixtures || [], merch: now.merch || [] }
+  const next = { events: now.events || [], fixtures: now.fixtures || [], merch: now.merch || [], articles: now.articles || [], quotes: now.quotes || [] }
   fn(next)
   state = await call(JSON.stringify({ action: 'save', ...next }))
 }
@@ -120,9 +120,9 @@ async function signIn() {
   app.innerHTML = ''
   const form = el(`<form class="card" autocomplete="on">
     <h2>${configured ? 'Sign in' : 'First time: create the admin account'}</h2>
-    <p class="muted">${configured ? 'Sign in with your username and password to update matches, events and merchandise. No account yet? Ask the Anchor admin to add you.' : 'Enter the setup code you were given, then create the first account. This person will be the Admin and can add everyone else.'}</p>
+    <p class="muted">${configured ? 'Sign in with your username (or email) and password to update matches, events and merchandise. No account yet? Ask the Anchor admin to add you.' : 'Enter the setup code you were given, then create the first account. This person will be the Admin and can add everyone else.'}</p>
     ${configured ? '' : '<label for="code">Setup code</label><input id="code" autocomplete="off" autocapitalize="characters" required placeholder="XXXX-XXXX-XXXX-XXXX"><label for="nm">Your name</label><input id="nm" autocomplete="name" required>'}
-    <label for="un">Username</label><input id="un" autocomplete="username" autocapitalize="none" required placeholder="${configured ? '' : 'e.g. dennis'}">
+    <label for="un">Username or email</label><input id="un" autocomplete="username" autocapitalize="none" required placeholder="${configured ? '' : 'e.g. dennis'}">
     <label for="pw">${configured ? 'Password' : 'Password (at least 8 characters)'}</label>
     <input id="pw" type="password" required minlength="${configured ? 1 : 8}" autocomplete="${configured ? 'current-password' : 'new-password'}">
     <p class="hide muted" id="err" style="color:#ff8b98;font-weight:700"></p>
@@ -171,9 +171,9 @@ function sure(text, fn) {
 /* ---------- drawing ---------- */
 function draw() {
   const app = $('#app'); app.innerHTML = ''
-  const tabs = el(`<div class="tabs" role="tablist">${[['matches', 'Matches'], ['events', 'Events'], ['merch', 'Merchandise'], ...(me?.role === 'admin' ? [['team', 'Team']] : [])].map(([id, l]) => `<button role="tab" data-t="${id}" aria-selected="${tab === id}">${l}</button>`).join('')}</div>`)
+  const tabs = el(`<div class="tabs" role="tablist">${[['matches', 'Matches'], ['quotes', 'Daily quote'], ['articles', 'Articles'], ['events', 'Events'], ['merch', 'Merchandise'], ...(me?.role === 'admin' ? [['team', 'Team']] : [])].map(([id, l]) => `<button role="tab" data-t="${id}" aria-selected="${tab === id}">${l}</button>`).join('')}</div>`)
   tabs.onclick = (e) => { const t = e.target.closest('[data-t]'); if (t) { tab = t.dataset.t; draw() } }
-  app.append(tabs, ({ matches: drawMatches, events: drawEvents, merch: drawMerch, team: drawTeam })[tab]())
+  app.append(tabs, ({ matches: drawMatches, quotes: drawQuotes, articles: drawArticles, events: drawEvents, merch: drawMerch, team: drawTeam })[tab]())
 }
 
 /* matches */
@@ -300,9 +300,70 @@ function merchForm(m) {
   $('#m-pic', d).onchange = (ev) => pickPicture(ev.target, (url) => { photo = url; prev() }); prev()
 }
 
+/* daily quotes and articles */
+const todayStr = () => new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10)
+function drawQuotes() {
+  const box = el('<div></div>')
+  box.append(el('<div class="help">One quote for each day. Pick the date it should show. Days without a quote (such as Sundays, when the team rests) simply show the latest earlier quote.</div>'))
+  const add = el('<button class="btn blue big" style="margin-bottom:14px">+ Add a daily quote</button>'); add.onclick = () => quoteForm(); box.append(add)
+  const list = [...state.quotes].sort((a, b) => b.date.localeCompare(a.date))
+  if (!list.length) box.append(el('<div class="empty">No quotes yet.</div>'))
+  for (const q of list) {
+    const c = el(`<div class="card"><div class="muted">${esc(day(q.date + 'T12:00'))}</div><h2 style="font-weight:600">“${esc(q.text)}”</h2>${q.author ? `<div class="muted">${esc(q.author)}</div>` : ''}
+      <div class="row" style="margin-top:12px"><button class="btn" data-a="edit">Edit</button><button class="btn danger" data-a="del">Delete</button></div></div>`)
+    c.onclick = (ev) => { const a = ev.target.dataset.a; if (a === 'del') sure('Delete this quote?', () => change((s) => { s.quotes = s.quotes.filter((x) => x.id !== q.id) })); else if (a) quoteForm(q) }
+    box.append(c)
+  }
+  return box
+}
+function quoteForm(q) {
+  const x = q || { id: newId('quote'), date: todayStr(), text: '', author: '' }
+  ask(`<h2>${q ? 'Edit quote' : 'Add a daily quote'}</h2>
+    <label for="q-date">Show on</label><input id="q-date" type="date" value="${esc(x.date)}" required>
+    <label for="q-text">The quote</label><textarea id="q-text" maxlength="400" required>${esc(x.text)}</textarea>
+    <label for="q-by">Who said it / Bible verse (optional)</label><input id="q-by" value="${esc(x.author)}" placeholder="e.g. Proverbs 3:5">`,
+  async (dlg) => {
+    const g = (id) => $(id, dlg).value.trim()
+    if (!g('#q-date') || !g('#q-text')) throw new Error('Please enter the date and the quote.')
+    const rec = { ...x, date: g('#q-date'), text: g('#q-text'), author: g('#q-by') }
+    await change((s) => { const i = s.quotes.findIndex((v) => v.id === rec.id); i >= 0 ? (s.quotes[i] = rec) : s.quotes.push(rec) })
+  }, q ? 'Save' : 'Post quote')
+}
+function drawArticles() {
+  const box = el('<div></div>')
+  box.append(el('<div class="help">Articles show on the website and in the app, newest first. Add a picture if you have one.</div>'))
+  const add = el('<button class="btn blue big" style="margin-bottom:14px">+ Write an article</button>'); add.onclick = () => articleForm(); box.append(add)
+  const list = [...state.articles].sort((a, b) => b.date.localeCompare(a.date))
+  if (!list.length) box.append(el('<div class="empty">No articles yet.</div>'))
+  for (const a of list) {
+    const c = el(`<div class="card"><div class="row" style="flex-wrap:nowrap">${a.image ? `<img class="thumb" src="${esc(a.image)}" alt="">` : ''}<div style="flex:1;min-width:0"><h2>${esc(a.title)}</h2><div class="muted">${esc(day(a.date + 'T12:00'))}${a.author ? ' · ' + esc(a.author) : ''}</div></div></div>
+      <div class="row" style="margin-top:12px"><button class="btn" data-a="edit">Edit</button><button class="btn danger" data-a="del">Delete</button></div></div>`)
+    c.onclick = (ev) => { const t = ev.target.dataset.a; if (t === 'del') sure(`Delete “${a.title}”?`, () => change((s) => { s.articles = s.articles.filter((x) => x.id !== a.id) })); else if (t) articleForm(a) }
+    box.append(c)
+  }
+  return box
+}
+function articleForm(a) {
+  const x = a || { id: newId('article'), date: todayStr(), title: '', author: me?.name || '', body: '', image: '' }
+  let image = x.image
+  const d = ask(`<h2>${a ? 'Edit article' : 'Write an article'}</h2>
+    <label for="a-title">Title</label><input id="a-title" maxlength="140" value="${esc(x.title)}" required>
+    <div class="two"><div><label for="a-date">Date</label><input id="a-date" type="date" value="${esc(x.date)}" required></div><div><label for="a-by">Written by</label><input id="a-by" value="${esc(x.author)}"></div></div>
+    <label for="a-body">Article</label><textarea id="a-body" rows="10" maxlength="8000">${esc(x.body)}</textarea>
+    <label for="a-pic">Picture (optional)</label><input id="a-pic" type="file" accept="image/*"><div id="a-prev"></div>`,
+  async (dlg) => {
+    const g = (id) => $(id, dlg).value.trim()
+    if (!g('#a-title') || !g('#a-date')) throw new Error('Please enter the title and the date.')
+    const rec = { ...x, title: g('#a-title'), date: g('#a-date'), author: g('#a-by'), body: g('#a-body'), image }
+    await change((s) => { const i = s.articles.findIndex((v) => v.id === rec.id); i >= 0 ? (s.articles[i] = rec) : s.articles.push(rec) })
+  }, a ? 'Save' : 'Publish')
+  const prev = () => { $('#a-prev', d).innerHTML = image ? `<img class="poster" src="${esc(image)}" alt="Picture preview">` : '' }
+  $('#a-pic', d).onchange = (ev) => pickPicture(ev.target, (url) => { image = url; prev() }); prev()
+}
+
 /* team (admin only) and my account */
 function drawTeam() {
-  const box = el('<div><div class="help">Everyone signs in with their own username and password. <b>Editors</b> can update matches, events and merchandise. <b>Admins</b> can also add and remove people.</div></div>')
+  const box = el('<div><div class="help">Everyone signs in with their own username and password. <b>Editors</b> can post daily quotes and articles and update matches, events and merchandise. <b>Admins</b> can also add and remove people.</div></div>')
   const add = el('<button class="btn blue big" style="margin-bottom:14px">+ Add a person</button>'); add.onclick = () => personForm(); box.append(add)
   const loading = el('<div class="empty">Loading…</div>'); box.append(loading)
   call(JSON.stringify({ action: 'user_list' })).then((r) => { team = r.users; loading.remove(); list() }).catch((e) => { loading.textContent = e.message })

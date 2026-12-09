@@ -66,7 +66,7 @@ $contentFile = $dir . '/updates.json';
 /* ---------- public: read ---------- */
 if ($method === 'GET') {
     if (isset($_GET['status'])) { echo json_encode(['configured' => is_file($authFile)]); exit; }
-    $content = read_json($contentFile) ?? read_json(__DIR__ . '/seed.json') ?? ['events' => [], 'fixtures' => [], 'merch' => []];
+    $content = read_json($contentFile) ?? read_json(__DIR__ . '/seed.json') ?? ['events' => [], 'fixtures' => [], 'merch' => [], 'articles' => [], 'quotes' => []];
     echo json_encode($content, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     exit;
 }
@@ -158,6 +158,8 @@ if ($action === 'login') {
     if (too_many_tries($dir, $username)) fail(429, 'Too many tries. Wait 15 minutes.');
     $found = null;
     foreach ($auth['users'] as $u) if ($u['username'] === $username) $found = $u;
+    // Signing in with the email address on the account works too.
+    if (!$found && $username !== '' && str_contains($username, '@')) foreach ($auth['users'] as $u) if (strtolower((string)($u['email'] ?? '')) === $username) $found = $u;
     // Always check a hash, so a wrong username takes as long as a wrong password.
     $ok = password_verify((string)($in['password'] ?? ''), $found['hash'] ?? '$2y$10$abcdefghijklmnopqrstuuVd1YfzYQ8e4RkCz0v6j6J1Zk8o5v5uK');
     if (!$found || !$ok) { note_failure($dir, $username); fail(403, 'Wrong username or password.'); }
@@ -270,7 +272,20 @@ if ($action === 'save') {
     $events = []; $fixtures = []; $merch = [];
     $current = read_json($contentFile) ?? read_json(__DIR__ . '/seed.json') ?? [];
     // A request that leaves a list out keeps what is saved; it never wipes it.
-    foreach (['events', 'fixtures', 'merch'] as $k) if (!array_key_exists($k, $in)) $in[$k] = $current[$k] ?? [];
+    foreach (['events', 'fixtures', 'merch', 'articles', 'quotes'] as $k) if (!array_key_exists($k, $in)) $in[$k] = $current[$k] ?? [];
+    $articles = []; $quotes = [];
+    $day = fn($v) => is_string($v) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $v) ? $v : null;
+    foreach (array_slice((array)($in['quotes'] ?? []), 0, 800) as $q) {
+        $d = $day($q['date'] ?? null); $t = text($q['text'] ?? '', 400);
+        if (!$d || $t === '') fail(422, 'Every daily quote needs a date and the words.');
+        $quotes[] = ['id' => ident($q['id'] ?? null, 'quote'), 'date' => $d, 'text' => $t, 'author' => text($q['author'] ?? '', 60)];
+    }
+    foreach (array_slice((array)($in['articles'] ?? []), 0, 400) as $a) {
+        $d = $day($a['date'] ?? null); $t = text($a['title'] ?? '', 140);
+        if (!$d || $t === '') fail(422, 'Every article needs a title and a date.');
+        $articles[] = ['id' => ident($a['id'] ?? null, 'article'), 'date' => $d, 'title' => $t, 'author' => text($a['author'] ?? '', 60),
+            'body' => mb_substr(trim((string)($a['body'] ?? '')), 0, 8000), 'image' => picture($a['image'] ?? '')];
+    }
     foreach (array_slice((array)($in['events'] ?? []), 0, 100) as $e) {
         $start = when($e['start'] ?? null);
         $title = text($e['title'] ?? '', 120);
@@ -297,7 +312,7 @@ if ($action === 'save') {
         $merch[] = ['id' => ident($m['id'] ?? null, 'item'), 'name' => $name, 'price' => text($m['price'] ?? '', 30), 'description' => text($m['description'] ?? '', 300),
             'photo' => picture($m['photo'] ?? ''), 'available' => !isset($m['available']) || !empty($m['available'])];
     }
-    $state = ['updated' => date('c'), 'events' => $events, 'fixtures' => $fixtures, 'merch' => $merch];
+    $state = ['updated' => date('c'), 'events' => $events, 'fixtures' => $fixtures, 'merch' => $merch, 'articles' => $articles, 'quotes' => $quotes];
     write_json($contentFile, $state);
     echo json_encode($state, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     exit;

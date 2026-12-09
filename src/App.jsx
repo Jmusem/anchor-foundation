@@ -8,6 +8,7 @@ import Departments from './components/Departments'
 import Events from './components/Events'
 import Matches from './components/Matches'
 import Merch from './components/Merch'
+import Articles from './components/Articles'
 import Gallery from './components/Gallery'
 import GetApp from './components/GetApp'
 import AppBanner from './components/AppBanner'
@@ -36,6 +37,7 @@ export default function App() {
         <Departments />
         <Events />
         <Matches />
+        <Articles />
         <Merch />
         <Gallery onOpen={open} />
         <GetApp />

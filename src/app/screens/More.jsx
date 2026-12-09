@@ -54,12 +54,13 @@ export default function More() {
       <div className="stack">
         <Row icon={Users} title="Departments" note="Our seven departments and their heads" onClick={() => go('departments')} />
         <Row icon={Info} title="About us" note="Mission, vision and values" onClick={() => go('about')} />
+        <Row icon={Info} title="Daily quote & articles" note="Words from the Anchor team" onClick={() => go('articles')} />
         <Row icon={Shirt} title="Merchandise" note="Wear the Anchor" onClick={() => go('merch')} />
         <Row icon={Heart} title="Give" note={`M-Pesa till ${SITE.till}`} onClick={() => go('give')} />
       </div>
       <h3 className="title">Anchor team</h3>
       <div className="stack">
-        <Row icon={KeyRound} title="Team sign in" note="Update matches, events, merchandise and team members" onClick={() => open(`${SITE.url}/admin/`)} />
+        <Row icon={KeyRound} title="Team sign in" note="Post quotes and articles, update matches, events, merchandise and team members" onClick={() => open(`${SITE.url}/admin/`)} />
       </div>
       <h3 className="title">Contact</h3>
       <div className="stack">

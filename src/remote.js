@@ -8,11 +8,12 @@ const ENDPOINT = `${BASE}/api/updates.php`
 const CACHE = 'anchor.content'
 const EVERY = 5 * 60 * 1000
 
-let content = seed
+let content = { articles: [], quotes: [], ...seed }
 const listeners = new Set()
 let timer = null
 
 const valid = (d) => d && Array.isArray(d.events) && Array.isArray(d.fixtures) && Array.isArray(d.merch)
+const withLists = (d) => ({ articles: [], quotes: [], ...d })
 function set(next) { content = next; listeners.forEach((l) => l()) }
 
 async function refresh() {
@@ -22,12 +23,12 @@ async function refresh() {
     const data = await res.json()
     if (!valid(data)) return
     try { localStorage.setItem(CACHE, JSON.stringify(data)) } catch { /* not remembered */ }
-    set(data)
+    set(withLists(data))
   } catch { /* offline: keep what is showing */ }
 }
 
 function start() {
-  try { const saved = JSON.parse(localStorage.getItem(CACHE)); if (valid(saved)) set(saved) } catch { /* nothing saved */ }
+  try { const saved = JSON.parse(localStorage.getItem(CACHE)); if (valid(saved)) set(withLists(saved)) } catch { /* nothing saved */ }
   refresh()
   timer = setInterval(refresh, EVERY)
   document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh() })
@@ -40,7 +41,7 @@ function subscribe(l) {
 }
 
 /** { events, fixtures, merch, updated } */
-export const useContent = () => useSyncExternalStore(subscribe, () => content, () => seed)
+export const useContent = () => useSyncExternalStore(subscribe, () => content, () => content)
 
 /** Pictures saved by the team are stored on the website; the app needs the full address. */
 export const pictureUrl = (path) => (path && path.startsWith('/') ? BASE + path : path || '')

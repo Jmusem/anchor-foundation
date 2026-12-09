@@ -10,6 +10,7 @@ import Programs from './screens/Programs'
 import Events from './screens/Events'
 import Matches from './screens/Matches'
 import Merch from './screens/Merch'
+import Articles from './screens/Articles'
 import Gallery from './screens/Gallery'
 import Give from './screens/Give'
 import More, { About, Departments } from './screens/More'
@@ -21,7 +22,7 @@ const TABS = [
   { id: 'gallery', label: 'Gallery', icon: Images },
   { id: 'more', label: 'More', icon: Menu },
 ]
-const PARENT = { give: 'home', departments: 'more', about: 'more', merch: 'more', matches: 'events' }
+const PARENT = { give: 'home', departments: 'more', about: 'more', merch: 'more', articles: 'more', matches: 'events' }
 const read = () => window.location.hash.replace('#', '') || 'home'
 
 // Screens are addressed by the URL hash, so Android's back button walks the history naturally.
@@ -51,6 +52,7 @@ function App() {
     events: <Events />,
     matches: <Matches />,
     merch: <Merch />,
+    articles: <Articles />,
     gallery: <Gallery onPhoto={onPhoto} />,
     give: <Give />,
     more: <More />,

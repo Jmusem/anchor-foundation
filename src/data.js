@@ -24,6 +24,7 @@ export const NAV = [
   { href: '#departments', label: 'Departments' },
   { href: '#events', label: 'Events' },
   { href: '#matches', label: 'Matches' },
+  { href: '#articles', label: 'Articles' },
   { href: '#merch', label: 'Merch' },
   { href: '#gallery', label: 'Gallery' },
   { href: '#contact', label: 'Contact' },

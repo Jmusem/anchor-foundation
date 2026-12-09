@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 
-export const SECTION_IDS = ['top', 'about', 'leadership', 'programs', 'departments', 'events', 'matches', 'merch', 'gallery', 'app', 'give', 'contact']
+export const SECTION_IDS = ['top', 'about', 'leadership', 'programs', 'departments', 'events', 'matches', 'articles', 'merch', 'gallery', 'app', 'give', 'contact']
 
 // Highlights whichever section is currently in the middle of the screen.
 export function useScrollSpy(ids = SECTION_IDS) {
